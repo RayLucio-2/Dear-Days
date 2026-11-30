@@ -5,9 +5,10 @@ import { useStore } from '@/lib/store';
 import { addDays, DIAS, key, today } from '@/lib/dates';
 import { HAB_CORES, monthColor, uid } from '@/lib/planner';
 import {
-  Ativo, estudouEm, Materia, materias, minutosSemana, ontemSemEstudo, quandoBR, revisoes, revisoesHoje, salvarSessao, sessoesDia, SUGESTOES_MAT,
+  Ativo, estudouEm, Materia, MateriaPlus, materias, progresso, minutosSemana, ontemSemEstudo, quandoBR, revisoes, revisoesHoje, salvarSessao, sessoesDia, SUGESTOES_MAT,
 } from '@/lib/estudos';
 import { success } from '@/lib/actions';
+import { router } from 'expo-router';
 import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R } from '@/lib/theme';
 
@@ -181,6 +182,7 @@ function MateriaCard({ m, docs, aberto, onPlano, ocupado, onComecar, manual, onM
 
       {aberto ? <PlanoMateria m={m} docs={docs} onFechar={onPlano} /> : (
         <>
+          <ProgressoMini m={m} forte={forte} vazia={vazia} />
           <Row style={{ gap: 6, marginTop: 12 }}>
             {dias.map((d) => {
               const on = estudouEm(docs, d, m.id);
@@ -227,6 +229,30 @@ function MateriaCard({ m, docs, aberto, onPlano, ocupado, onComecar, manual, onM
         </>
       )}
     </View>
+  );
+}
+
+/** Resumo do progresso no cartão, com atalho para o painel completo. */
+function ProgressoMini({ m, forte, vazia }: { m: Materia; forte: string; vazia: string }) {
+  const P = progresso(m as MateriaPlus);
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/estudo', params: { id: m.id } })} accessibilityRole="button" style={st.prog}>
+      {P.total ? (
+        <>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Text style={st.progT}>{Math.round(P.pc * 100)}% do conteúdo · {P.feitos} de {P.total} assuntos</Text>
+            <Ionicons name="stats-chart" size={16} color={forte} />
+          </Row>
+          <View style={[st.barra, { backgroundColor: vazia }]}><View style={[st.barraIn, { width: `${P.pc * 100}%`, backgroundColor: forte }]} /></View>
+        </>
+      ) : (
+        <Row style={{ gap: 8 }}>
+          <Ionicons name="stats-chart-outline" size={16} color={forte} />
+          <Text style={[st.progT, { flex: 1 }]}>Ver progresso, disciplinas e questões</Text>
+          <Ionicons name="chevron-forward" size={16} color={C.faint} />
+        </Row>
+      )}
+    </Pressable>
   );
 }
 
@@ -283,6 +309,8 @@ function PlanoMateria({ m, docs, onFechar }: { m: Materia; docs: any; onFechar: 
 }
 
 const st = StyleSheet.create({
+  prog: { backgroundColor: C.glass, borderRadius: R.md, padding: 12, marginTop: 12 },
+  progT: { fontFamily: F.bodyMed, fontSize: 13, color: C.ink },
   tile: { flex: 1, backgroundColor: C.surface, borderRadius: R.md, padding: 12, gap: 2 },
   tileL: { fontFamily: F.body, fontSize: 12, color: C.muted },
   tileV: { fontFamily: F.bodySemi, fontSize: 20, color: C.ink },

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { addDays, DIAS, key, today } from '@/lib/dates';
 import { HAB_CORES, monthColor, uid } from '@/lib/planner';
 import {
-  AtivoLeitura, diasSeguidos, garantirIds, hojeISO, Livro, livros, ontemSemLeitura, paginasEm, paginasPeriodo, planoLeitura, previsao, salvarLeitura, statusDe,
+  AtivoLeitura, diasSeguidos, garantirIds, hojeISO, Livro, livros, livrosPorMes, melhorSequencia, ontemSemLeitura, paginasAcumuladas, paginasEm, paginasPeriodo, paginasPorSemana, planoLeitura, previsao, salvarLeitura, statusDe,
 } from '@/lib/leitura';
+import { Anel, Colunas, Evolucao } from '@/components/progresso';
 import { success } from '@/lib/actions';
 import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R } from '@/lib/theme';
@@ -142,6 +142,8 @@ export default function Leitura() {
         )}
       </View>
 
+      <ProgressoLeitura />
+
       {/* Lendo agora */}
       {lendo.length ? <Text style={st.sec}>Lendo agora</Text> : null}
       {lendo.map((b) => <LivroCard key={b.id ?? b.t} b={b} idx={idxDe(b.id)} docs={docs} />)}
@@ -176,7 +178,7 @@ export default function Leitura() {
 
       {/* Lidos */}
       {l.some((b) => statusDe(b) === 'lido') ? (
-        <Card title="Lidos" right={<Btn kind="link" title="Diário de leituras" color={C.accent} onPress={() => router.push({ pathname: '/ferramenta', params: { k: 'leituras' } })} />}>
+        <Card title="Lidos">
           {l.filter((b) => statusDe(b) === 'lido').slice().reverse().slice(0, 8).map((b) => (
             <Row key={b.id ?? b.t} style={st.fila}>
               <Ionicons name="checkmark-circle" size={18} color={forte} />
@@ -189,6 +191,52 @@ export default function Leitura() {
         </Card>
       ) : null}
     </Screen>
+  );
+}
+
+/** Gráficos de leitura: meta de livros do ano, páginas por semana, páginas acumuladas e livros por mês. */
+function ProgressoLeitura() {
+  const docs = useStore((s) => s.docs);
+  const [, vazia, forte] = COR;
+  const ano = today().getFullYear();
+  const metaAno = Number(planoLeitura(docs).metaAno) || 12;
+  const lidos = livros(docs).filter((b) => statusDe(b) === 'lido' && String(b.e || '').startsWith(String(ano))).length;
+  const acum = paginasAcumuladas(docs);
+  const totalAno = acum.length ? acum[acum.length - 1].v : 0;
+  const sem = paginasPorSemana(docs);
+  const porMes = livrosPorMes(docs);
+  const melhor = melhorSequencia(docs);
+  if (!totalAno && !lidos) return null;
+  const frase = lidos >= metaAno ? `Meta do ano batida! ${lidos} livros em ${ano}.`
+    : lidos ? `Faltam ${metaAno - lidos} livro${metaAno - lidos > 1 ? 's' : ''} para a sua meta de ${ano}. Uma página de cada vez.`
+    : 'Seu primeiro livro do ano está a caminho.';
+  return (
+    <>
+      <Text style={st.sec}>Seu progresso</Text>
+      <Card>
+        <Row style={{ gap: 18 }}>
+          <Anel pc={lidos / metaAno} cor={forte} vazia={vazia} tam={116} valor={`${lidos}/${metaAno}`} rotulo={`livros em ${ano}`} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={st.big}>{totalAno} <Text style={st.bigL}>páginas em {ano}</Text></Text>
+            <T style={{ lineHeight: 20 }}>{frase}</T>
+            {melhor > 1 ? <T muted small>Melhor sequência: {melhor} dias seguidos</T> : null}
+          </View>
+        </Row>
+      </Card>
+      {acum.length > 1 ? (
+        <Card title="Páginas acumuladas no ano">
+          <Evolucao pts={acum} cor={forte} />
+        </Card>
+      ) : null}
+      <Card title="Páginas por semana">
+        <Colunas pts={sem} cor={forte} vazia={vazia} />
+      </Card>
+      {lidos ? (
+        <Card title={`Livros terminados em ${ano}`}>
+          <Colunas pts={porMes} cor={forte} vazia={vazia} altura={90} />
+        </Card>
+      ) : null}
+    </>
   );
 }
 
@@ -315,6 +363,14 @@ function PlanoLeitura({ onFechar }: { onFechar: () => void }) {
         {[5, 10, 15, 20, 30].map((v) => (
           <Pressable key={v} onPress={() => set('t-leit', 'plano.meta', v)} style={[st.chip, (Number(plano.meta) || 10) === v && { backgroundColor: forte, borderColor: forte }]}>
             <Text style={[st.chipT, (Number(plano.meta) || 10) === v && { color: '#fff' }]}>{v} páginas</Text>
+          </Pressable>
+        ))}
+      </Row>
+      <Text style={st.lab}>Meta de livros no ano</Text>
+      <Row style={{ gap: 6, flexWrap: 'wrap' }}>
+        {[6, 12, 24, 36, 52].map((v) => (
+          <Pressable key={v} onPress={() => set('t-leit', 'plano.metaAno', v)} style={[st.chip, (Number(plano.metaAno) || 12) === v && { backgroundColor: forte, borderColor: forte }]}>
+            <Text style={[st.chipT, (Number(plano.metaAno) || 12) === v && { color: '#fff' }]}>{v} livros</Text>
           </Pressable>
         ))}
       </Row>

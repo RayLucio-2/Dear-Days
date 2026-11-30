@@ -257,6 +257,8 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
 - **Hábitos Atômicos** (Hábitos): cada hábito tem um plano com identidade ("Sou uma pessoa que..."), quando e onde, empilhar ("depois de..."), versão de 2 minutos e recompensa. Mostra os votos do mês, sugere o próximo hábito da pilha, e quando ontem não deu, lembra com carinho de não deixar virar dois dias. Bolinha clarinha = versão de 2 minutos.
 - **Estudos** (em Mais): matérias com o mesmo plano, sessões com cronômetro ("Começar com 2 min" ou 25 min), "Já estudei", meta semanal, os últimos 7 dias em bolinhas e revisões automáticas (amanhã, em 7 e em 30 dias). Bloco "Estudos e revisões" disponível no Início.
 - **Leitura** (em Mais): plano de leitura (identidade, quando, onde, versão de 2 minutos, recompensa, meta de páginas por dia), sessão com cronômetro, "Já li", livros lendo / quero ler / lidos com progresso e previsão de término. Usa os mesmos livros do Diário de leituras. Bloco "Leitura de hoje" disponível no Início.
+- **Progresso dos estudos**: em Estudos, toque em "Ver progresso" no cartão. Monte o edital (disciplinas e assuntos, colando um por linha), marque os assuntos concluídos e veja o anel de %, os marcos de 25/50/75/100%, o gráfico de evolução, horas por semana, questões com % de acerto (geral, por semana e por disciplina) e a contagem até a prova. Marcar um assunto já agenda as revisões.
+- **Progresso da leitura**: meta de livros no ano, páginas acumuladas, páginas por semana, livros por mês e melhor sequência.
 - **Quero parar**: campos "como deixar mais difícil" e "o que fazer no lugar".
 - **Lembretes de hábitos e estudos**: em Conta > Avisos, "Hábitos e estudos no horário". No site, publique de novo a função: `npx supabase functions deploy lembretes --no-verify-jwt`.
 
@@ -277,6 +279,12 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
    Na primeira vez, aceite criar a chave do app (keystore). O build leva de 10 a 20 minutos e termina com um link e um QR code.
 3. No celular, abra o link, baixe o APK e instale (o Android vai pedir para permitir instalar apps desta fonte).
 4. No Supabase, em Authentication > URL Configuration > Redirect URLs, adicione `deardays://**`.
+
+## 11. Versão simplificada
+
+- **Tirados por serem repetidos** (os dados continuam guardados): Diário de leituras (use Leitura), Notas rápidas (use a Caixa de entrada; as notas antigas aparecem num link dentro dela), cartões Sono e Gastos do dia no Dia (use a página Sono e o + Gasto), Prefácio.
+- **Juntados**: Plano de vida (pilares, roda da vida, áreas de foco, sonhos e metas para 5 anos), Fim de ano (memórias, reflexão semestral e carta) e Emoções (com Do sentir à ação e Escrita terapêutica dentro).
+- **Escondidos** (aparecem na busca do Mais e podem voltar em Personalizar ou em "Escolher o que aparece" no Dia): Hobbies, Gráficos, Semana e o cartão Alimentação.
 
 ## Comandos úteis
 

@@ -35,7 +35,7 @@ export const TAB_VIEWS: [string, string][] = [
   ['emocoes', 'Emoções'], ['graficos', 'Gráficos'], ['ano', 'Plano do ano'], ['rotina', 'Tarefas fixas'],
   ['sono', 'Sono'], ['compras', 'Lista de compras'], ['parar', 'Quero parar'], ['estudos', 'Estudos'], ['leitura', 'Leitura'],
 ];
-export const DEF_TABS = ['dia', 'mes', 'habitos', 'financas', 'semana', 'emocoes', 'graficos'];
+export const DEF_TABS = ['dia', 'mes', 'habitos', 'financas', 'estudos', 'leitura', 'emocoes'];
 /** No celular cabem Início + 4 abas + Mais. */
 export const MOBILE_TABS = 4;
 

@@ -15,6 +15,8 @@ export default function Caixa() {
   const remove = useStore((s) => s.remove);
   const [txt, setTxt] = useState('');
   const strong = monthColor(today())[1];
+  // As antigas "Notas rápidas" viraram parte da Caixa: se tiver alguma, mostra o caminho
+  const notas = useStore((s) => (Array.isArray(s.docs['t-notas']?.l) ? s.docs['t-notas'].l.filter((n: any) => n?.t).length : 0));
   const hoje = key(today());
 
   const quando = (iso: string) => {
@@ -60,6 +62,10 @@ export default function Caixa() {
           </Card>
         ))
       )}
+      {notas ? (
+        <Btn kind="link" icon="document-text-outline" title={`Ver ${notas} nota${notas > 1 ? 's' : ''} antiga${notas > 1 ? 's' : ''}`} color={C.accent}
+          onPress={() => router.push({ pathname: '/ferramenta', params: { k: 'notas' } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
+      ) : null}
     </Screen>
   );
 }

@@ -4,9 +4,8 @@ import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useDoc, useStore } from '@/lib/store';
 import { addDays, DIASL, fromKey, holiday, key, MESES, minutes, pad, today } from '@/lib/dates';
-import { brl, num } from '@/lib/money';
 import { CATS, CATSTRONG, dayInfo, dayQueue, FOOD, habits, MOODN, monthColor, Rule, rulesFor, Task, uid } from '@/lib/planner';
-import { Btn, DocCheck, Field, Fold, IconBtn, Row, Screen, Section, T, Total, s as ui } from '@/components/ui';
+import { Btn, DocCheck, escondido, Field, Fold, IconBtn, Row, Screen, Section, T, s as ui } from '@/components/ui';
 import { DayNav } from '@/components/DayNav';
 import { EnergyPicker, Focus } from '@/components/Focus';
 import { Routine } from '@/components/Routine';
@@ -34,7 +33,6 @@ export default function Dia() {
   const info = dayInfo(docs, d);
 
   const water = Number(doc.water || 0);
-  const spendTotal = Object.values(doc.spend || {}).reduce((t: number, x: any) => t + num(x?.v), 0);
   const metasN = [0, 1, 2].filter((i) => String(doc.metas?.[i]?.t || '').trim());
   const metasOk = metasN.filter((i) => doc.metas?.[i]?.ok).length;
   const foodN = FOOD.filter(([k]) => String(doc.food?.[k] || '').trim()).length;
@@ -95,9 +93,9 @@ export default function Dia() {
               </Row>
             ))}
           </Fold>
-          <Routine kind="manha" dayId={id} color={strong} />
           <Tasks id={id} d={d} strong={strong} />
           <HabitsToday d={d} />
+          <Routine kind="manha" dayId={id} color={strong} />
           <Routine kind="noite" dayId={id} color={strong} />
 
           <Section title="Cuidar de mim" color={strong} />
@@ -124,12 +122,6 @@ export default function Dia() {
               ))}
             </View>
           </Fold>
-          <Fold id="dia-sono" title="Sono" icon="moon-outline" color={CATSTRONG[0]} summary={doc.wake || doc.sleep ? `acordei ${doc.wake || '--'} · dormi ${doc.sleep || '--'}` : 'que horas acordou e dormiu'}>
-            <Row>
-              <View style={{ flex: 1 }}><T muted small>acordei</T><Field doc={id} path="wake" time /></View>
-              <View style={{ flex: 1 }}><T muted small>dormi</T><Field doc={id} path="sleep" time /></View>
-            </Row>
-          </Fold>
           <Fold id="dia-ex" title="Exercício" icon="walk-outline" color={CATSTRONG[2]} summary={resumoEx(doc)}>
             <Exercicio id={id} strong={strong} />
           </Fold>
@@ -141,15 +133,6 @@ export default function Dia() {
 
           <Section title="Registro do dia" color={strong} />
           <Hours id={id} d={d} />
-          <Fold id="dia-gastos" title="Gastos do dia" icon="wallet-outline" color={CATSTRONG[3]} summary={spendTotal ? brl(spendTotal) : 'nenhum gasto anotado'} startClosed>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Row key={i}>
-                <Field doc={id} path={`spend.${i}.t`} placeholder={i === 0 ? 'O que comprei' : ''} />
-                <Field doc={id} path={`spend.${i}.v`} placeholder="R$" keyboardType="decimal-pad" style={st.money} />
-              </Row>
-            ))}
-            <Total label="Total" value={brl(spendTotal)} strong />
-          </Fold>
           <Fold id="dia-bom" title="Uma coisa boa de hoje" icon="sparkles-outline" color={CATSTRONG[1]} summary={doc.good ? String(doc.good) : 'algo que deu certo'}>
             <Field doc={id} path="good" multiline placeholder="Algo que deu certo, alguém que fez bem, um momento bom" />
           </Fold>
@@ -197,14 +180,14 @@ function Yesterday({ today: tk, color }: { today: string; color: string }) {
 /** Escolher quais cartões aparecem no Dia. */
 const CARDS: [string, string][] = [
   ['dia-prio', 'Prioridades'], ['dia-rot-manha', 'Rotina da manhã'], ['dia-tarefas', 'Tarefas'], ['dia-habitos', 'Hábitos de hoje'],
-  ['dia-rot-noite', 'Rotina da noite'], ['dia-humor', 'Humor'], ['dia-agua', 'Água'], ['dia-sono', 'Sono'], ['dia-ex', 'Exercício'],
-  ['dia-food', 'Alimentação'], ['dia-horas', 'Horários'], ['dia-gastos', 'Gastos do dia'], ['dia-bom', 'Uma coisa boa'],
+  ['dia-rot-noite', 'Rotina da noite'], ['dia-humor', 'Humor'], ['dia-agua', 'Água'], ['dia-ex', 'Exercício'],
+  ['dia-food', 'Alimentação'], ['dia-horas', 'Horários'], ['dia-bom', 'Uma coisa boa'],
 ];
 function CardPicker({ color }: { color: string }) {
   const oc = useStore((s) => s.docs['t-cfg']?.app?.ocultos) || {};
   const set = useStore((s) => s.set);
   const [open, setOpen] = useState(false);
-  const n = CARDS.filter(([k]) => oc[k]).length;
+  const n = CARDS.filter(([k]) => escondido(oc, k)).length;
   return (
     <View style={{ marginTop: 6 }}>
       <Btn kind="soft" icon="options-outline" title={open ? 'Pronto' : `Escolher o que aparece${n ? ` (${n} escondido${n > 1 ? 's' : ''})` : ''}`} color={C.ink}
@@ -213,9 +196,9 @@ function CardPicker({ color }: { color: string }) {
         <View style={st.pick}>
           <T muted small style={{ width: '100%', marginBottom: 4 }}>Toque para mostrar ou esconder. Vale para todos os dias.</T>
           {CARDS.map(([k, l]) => {
-            const on = !oc[k];
+            const on = !escondido(oc, k);
             return (
-              <Pressable key={k} onPress={() => set('t-cfg', `app.ocultos.${k}`, on ? true : undefined)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+              <Pressable key={k} onPress={() => set('t-cfg', `app.ocultos.${k}`, on)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
                 style={[st.pickB, on && { backgroundColor: color, borderColor: color }]}>
                 <Ionicons name={on ? 'eye-outline' : 'eye-off-outline'} size={14} color={on ? '#fff' : C.muted} />
                 <Text style={[st.pickT, on && { color: '#fff' }]}>{l}</Text>

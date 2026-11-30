@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { addEntrada, addGasto, historico, pendentes } from '@/lib/fin';
 import { categoriaDe } from '@/lib/fala';
 import { success } from '@/lib/actions';
@@ -25,6 +25,10 @@ export default function Financas() {
   const saiu = S.out - falta;
   const hist = historico(docs, d);
   const [lanc, setLanc] = useState<'gasto' | 'entrada' | null>(null);
+  // Atalho do Início: abre direto o "Novo gasto"
+  const { novo } = useLocalSearchParams<{ novo?: string }>();
+  const aberto = lanc ?? (novo === 'gasto' || novo === 'entrada' ? novo : null);
+  const fechar = () => { setLanc(null); if (novo) router.setParams({ novo: undefined }); };
   const [todas, setTodas] = useState(false);
   const { set } = useStore.getState();
   const diaLanc = key(today()).slice(0, 7) === mkey(d) ? today() : d;
@@ -86,7 +90,7 @@ export default function Financas() {
         </Card>
       ) : null}
 
-      <Lancar tipo={lanc} dia={diaLanc} strong={strong} onClose={() => setLanc(null)} />
+      <Lancar tipo={aberto} dia={diaLanc} strong={strong} onClose={fechar} />
 
       <Fold id="fin-inc" title="Entradas" icon="arrow-down-circle-outline" color={C.ok} summary={brl(S.inc)}>
         {[0, 1, 2, 3, 4, 5].map((i) => (

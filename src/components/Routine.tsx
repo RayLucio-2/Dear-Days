@@ -40,7 +40,8 @@ export function Routine({ kind, dayId, color }: { kind: 'manha' | 'noite'; dayId
 
   return (
     <Fold id={`dia-rot-${kind}`} title={title} icon={kind === 'manha' ? 'partly-sunny-outline' : 'moon-outline'} color={color}
-      summary={steps.length ? (n === steps.length ? 'tudo feito' : `${n} de ${steps.length} · agora: ${next?.t}`) : 'monte seus passos'}
+      startClosed={!steps.length}
+      summary={steps.length ? (n === steps.length ? 'tudo feito' : `${n} de ${steps.length} · agora: ${next?.t}`) : 'toque para escolher um modelo'}
       right={steps.length ? <Text style={st.count}>{n}/{steps.length}</Text> : null}>
       {!steps.length && !edit ? (
         <>

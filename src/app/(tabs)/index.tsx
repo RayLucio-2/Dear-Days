@@ -13,6 +13,7 @@ import { C, F, R, soft } from '@/lib/theme';
 import { DEF_FAV, DEF_HOME, FAV_VIEWS, hrefOf, listOf } from '@/lib/prefs';
 import { TOOLS } from '@/lib/tools';
 import { useAcesso } from '@/lib/assinatura';
+import { tap } from '@/lib/actions';
 import { Potinho } from '@/components/Potinho';
 import { EstudosHoje } from '@/components/EstudosHoje';
 import { LeituraHoje } from '@/components/LeituraHoje';
@@ -62,7 +63,7 @@ function EmocoesMes() {
   );
 }
 
-const STATUS: Record<string, string> = { salvo: 'sincronizado', salvando: 'salvando...', erro: 'sem conexão, vou tentar de novo', offline: 'offline', local: 'só neste aparelho' };
+const STATUS: Record<string, string> = { salvo: 'tudo salvo', salvando: 'salvando...', erro: 'sem conexão, vou tentar de novo', offline: 'offline', local: 'só neste aparelho' };
 
 export default function Inicio() {
   const docs = useStore((s) => s.docs);
@@ -167,7 +168,16 @@ export default function Inicio() {
         </Pressable>
         <Pressable style={[st.mini, { flex: 1 }]} onPress={() => open('/dia')} accessibilityRole="button">
           <Text style={st.miniL}>Água</Text>
-          <Text style={st.miniV}>{info.water}/8</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={st.miniV}>{info.water}/8</Text>
+            {info.water < 8 ? (
+              <Pressable onPress={() => { useStore.getState().set('d-' + tk, 'water', info.water + 1); tap(); }} hitSlop={8}
+                accessibilityRole="button" accessibilityLabel="Mais um copo de água"
+                style={{ backgroundColor: CATSTRONG[0], borderRadius: 999, paddingHorizontal: 10, minHeight: 30, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: F.bodyMed, fontSize: 12, color: '#fff' }}>+ copo</Text>
+              </Pressable>
+            ) : null}
+          </View>
           <View style={st.track}><View style={[st.fill, { width: `${(info.water / 8) * 100}%`, backgroundColor: CATSTRONG[0] }]} /></View>
         </Pressable>
       </View>
@@ -225,6 +235,7 @@ export default function Inicio() {
         <IconBtn icon="person-circle-outline" label={`Conta ${email ?? ''}`} onPress={() => router.push('/conta')} size={28} color={C.ink} />
       </View>
 
+      <Acoes strong={strong} soft={soft} />
       <AvisoAssinatura />
       {order.map((k) => <View key={k}>{B[k]()}</View>)}
     </Screen>
@@ -277,5 +288,29 @@ function AvisoAssinatura() {
       <Text style={{ flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink, lineHeight: 20 }}>{txt}</Text>
       <Text style={{ fontFamily: F.bodyMed, fontSize: 14, color: C.accent }}>Ver planos</Text>
     </Pressable>
+  );
+}
+
+/** Atalhos para o que se faz todo dia, a um toque do Início. */
+function Acoes({ strong, soft }: { strong: string; soft: string }) {
+  const { set } = useStore.getState();
+  const itens: [string, string, () => void][] = [
+    ['Modo foco', 'locate-outline', () => { set('t-cfg', 'app.foco', true); router.navigate('/dia'); }],
+    ['Estudar', 'school-outline', () => router.navigate('/estudos')],
+    ['Ler', 'book-outline', () => router.navigate('/leitura')],
+    ['Gasto', 'wallet-outline', () => router.navigate({ pathname: '/financas', params: { novo: 'gasto' } })],
+  ];
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+      {itens.map(([n, ic, go]) => (
+        <Pressable key={n} onPress={go} accessibilityRole="button" accessibilityLabel={n}
+          style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 6, backgroundColor: C.surface, borderRadius: R.md, paddingVertical: 12, minHeight: 72 }, pressed && { opacity: 0.6 }]}>
+          <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={ic as any} size={19} color={strong} />
+          </View>
+          <Text style={{ fontFamily: F.bodyMed, fontSize: 12, color: C.ink }}>{n}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }

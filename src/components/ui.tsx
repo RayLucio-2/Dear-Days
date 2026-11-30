@@ -5,6 +5,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, F, R } from '@/lib/theme';
 import { useStore } from '@/lib/store';
 import { tap } from '@/lib/actions';
+import { router, usePathname } from 'expo-router';
+import { DEF_TABS, listOf, MOBILE_TABS, TAB_VIEWS } from '@/lib/prefs';
+import { useWide } from '@/lib/layout';
 
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
   const body = scroll ? (
@@ -17,9 +20,29 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
   return <SafeAreaView edges={['top']} style={s.safe}>{body}</SafeAreaView>;
 }
 
+/** "‹ Mais" no topo das páginas que não estão nas abas, para voltar sem procurar. */
+function VoltarMais() {
+  const path = usePathname();
+  const wide = useWide();
+  const cfg = useStore((st) => st.docs['t-cfg']);
+  const k = path.replace(/^\//, '').split('/')[0];
+  const valid = TAB_VIEWS.map(([v]) => v);
+  const chosen = listOf(cfg, 'tabs', DEF_TABS).filter((v) => valid.includes(v));
+  const shown = wide ? chosen : chosen.slice(0, MOBILE_TABS);
+  const escondida = (valid.includes(k) && !shown.includes(k)) || k === 'ferramenta' || k === 'personalizar';
+  if (!escondida) return null;
+  return (
+    <Pressable onPress={() => router.navigate('/mais')} accessibilityRole="button" accessibilityLabel="Voltar para Mais" hitSlop={10} style={s.voltar}>
+      <Ionicons name="chevron-back" size={16} color={C.muted} />
+      <Text style={s.voltarT}>Mais</Text>
+    </Pressable>
+  );
+}
+
 export function H1({ children, sub, color }: { children: React.ReactNode; sub?: string; color?: string }) {
   return (
     <View style={{ marginBottom: 14 }}>
+      <VoltarMais />
       {sub ? <Text style={[s.eyebrow, color ? { color } : null]}>{sub}</Text> : null}
       <Text style={s.h1}>{children}</Text>
     </View>
@@ -53,13 +76,17 @@ export function Section({ title, color }: { title: string; color?: string }) {
  * Cartão que abre e fecha. Fechado, mostra só o título e um resumo.
  * Fica lembrado em t-cfg (app.fechados), então vale no celular e no site.
  */
+/** Cartões que começam escondidos (a pessoa liga em "Escolher o que aparece"). */
+const OCULTOS_PADRAO = ['dia-food'];
+export const escondido = (oc: Record<string, any>, id: string) => (oc[id] === undefined ? OCULTOS_PADRAO.includes(id) : !!oc[id]);
+
 export function Fold({ id, title, summary, children, right, icon, color = C.muted, startClosed = false }: {
   id: string; title: string; summary?: string; children: React.ReactNode; right?: React.ReactNode; icon?: any; color?: string; startClosed?: boolean;
 }) {
   const saved = useStore((st) => st.get('t-cfg', `app.fechados.${id}`));
   const set = useStore((st) => st.set);
   const closed = saved == null ? startClosed : !!saved;
-  const hidden = !!useStore((st) => st.get('t-cfg', `app.ocultos.${id}`));
+  const hidden = escondido(useStore((st) => st.docs['t-cfg']?.app?.ocultos) || {}, id);
   if (hidden) return null; // a pessoa escolheu esconder este cartão
   return (
     <View style={[s.card, closed && s.cardClosed]}>
@@ -182,6 +209,8 @@ export function formatTime(t: string) {
 }
 
 export const s = StyleSheet.create({
+  voltar: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 8, minHeight: 28 },
+  voltarT: { fontFamily: F.bodyMed, fontSize: 14, color: C.muted },
   safe: { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 120 }, // espaço para o botão +
   wrap: { width: '100%', maxWidth: 780, alignSelf: 'center' },

@@ -47,17 +47,6 @@
     "scheme": "deardays",
     "experiments": {
       "typedRoutes": false
-    },
-    "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
-      "eas": {
-        "projectId": "429f777a-2f50-47ec-9f90-eaebba4d5438"
-      }
-    },
-    "owner": "ray.lucio"
+    }
   }
 }

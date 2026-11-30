@@ -23,8 +23,8 @@ export default function Ferramenta() {
   const Body = BODY[tool.k];
   return (
     <Screen>
-      <Btn kind="link" icon="chevron-back" title="Ferramentas" color={C.accent} onPress={() => router.navigate('/mais')} style={{ alignSelf: 'flex-start' }} />
-      <Text style={[ui.eyebrow, { color: strong, marginTop: 4 }]}>Ferramenta</Text>
+      <Btn kind="link" icon="chevron-back" title="Mais" color={C.muted} onPress={() => router.navigate('/mais')} style={{ alignSelf: 'flex-start' }} />
+      <Text style={[ui.eyebrow, { color: strong, marginTop: 4 }]}>{tool.esconder ? 'Parte de outra página' : 'Ferramenta'}</Text>
       <Text style={ui.h1}>{tool.n}</Text>
       <T muted style={{ marginTop: 4, marginBottom: 14, lineHeight: 21 }}>{tool.sub}</T>
       <Body strong={strong} />
@@ -134,7 +134,7 @@ function Plano({ strong }: P) {
   );
 }
 
-function Sentir() {
+export function Sentir() {
   const id = 't-sent';
   const l = useList(id);
   const { set, push, remove } = useStore.getState();
@@ -348,7 +348,7 @@ function Notas({ strong }: P) {
   );
 }
 
-function Escrita({ strong }: P) {
+export function Escrita({ strong }: P) {
   const id = 't-esc';
   const e = useStore((s) => s.docs[id]?.e) || {};
   const k = key(today());
@@ -377,7 +377,50 @@ function Escrita({ strong }: P) {
   );
 }
 
+/** Junta várias ferramentas numa página só, em sequência. */
+function Juntas({ partes, strong }: { partes: [string, string, (p: P) => React.ReactElement][]; strong: string }) {
+  // Cada parte abre e fecha: a página começa curta e você abre só o que vai usar
+  const [aberta, setAberta] = useState<string | null>(null);
+  return (
+    <View style={{ gap: 8 }}>
+      {partes.map(([t, d, Comp]) => {
+        const on = aberta === t;
+        return (
+          <View key={t}>
+            <Pressable onPress={() => setAberta(on ? null : t)} accessibilityRole="button" accessibilityState={{ expanded: on }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: R.md, padding: 14 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={ui.h2}>{t}</Text>
+                <T muted small style={{ lineHeight: 18 }}>{d}</T>
+              </View>
+              <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={18} color={strong} />
+            </Pressable>
+            {on ? <View style={{ marginTop: 10 }}><Comp strong={strong} /></View> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+const Vida = ({ strong }: P) => (
+  <Juntas strong={strong} partes={[
+    ['Pilares', 'Os valores que sustentam suas escolhas.', Pilares],
+    ['Roda da vida', 'Uma nota de 0 a 10 para cada área. Mostra onde está pedindo atenção.', Roda],
+    ['Áreas de foco', 'Três áreas que merecem mais atenção agora, com um objetivo para cada.', Plano],
+    ['Meu top 3 de sonhos', 'Os sonhos que mais importam agora e o primeiro passo de cada um.', Sonhos],
+    ['Metas para 5 anos', 'Onde você quer estar daqui a 5 anos. Não precisa preencher tudo.', Metas5],
+  ]} />
+);
+const FimDeAno = ({ strong }: P) => (
+  <Juntas strong={strong} partes={[
+    ['Memórias do ano', 'O que fez cada mês valer a pena.', Memorias],
+    ['Reflexão semestral', 'Com calma, no fim de junho e no fim de dezembro.', Reflexao],
+    ['Carta para o eu do futuro', 'Escreva no fim do ano e abra de novo daqui a um ano.', Carta],
+  ]} />
+);
+
 const BODY: Record<string, (p: P) => React.ReactElement> = {
+  vida: Vida, fimdeano: FimDeAno,
   prefacio: Prefacio, pilares: Pilares, roda: Roda, metas5: Metas5, plano: Plano, sentir: Sentir, hobbies: Hobbies,
   sonhos: Sonhos, leituras: Leituras, memorias: Memorias, reflexao: Reflexao, carta: Carta, notas: Notas, escrita: Escrita,
 };

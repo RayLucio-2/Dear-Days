@@ -109,6 +109,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="mais" options={{ title: 'Mais' }} />
       <Tabs.Screen name="ferramenta" options={{ title: 'Ferramenta', ...HIDE }} />
       <Tabs.Screen name="personalizar" options={{ title: 'Personalizar', ...HIDE }} />
+      <Tabs.Screen name="estudo" options={{ title: 'Estudo', ...HIDE }} />
     </Tabs>
     <QuickCapture />
     </View>

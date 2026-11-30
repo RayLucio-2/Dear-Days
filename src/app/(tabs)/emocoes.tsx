@@ -2,13 +2,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { DIAS, fromKey, key, mkey, today } from '@/lib/dates';
-import { MOODC, MOODN, MOODT } from '@/lib/planner';
+import { monthColor, MOODC, MOODN, MOODT } from '@/lib/planner';
 import { useWide } from '@/lib/layout';
-import { Card, Row, Screen, T } from '@/components/ui';
+import { Card, Row, Screen, T, s as ui } from '@/components/ui';
 import { MonthNav } from '@/components/MonthNav';
 import { Flower } from '@/components/charts';
 import { Face } from '@/components/art';
 import { C, F, R } from '@/lib/theme';
+import { Escrita, Sentir } from './ferramenta';
 
 /** Balanço emocional do mês: calendário colorido pela emoção do dia e a flor do sentir. */
 export default function Emocoes() {
@@ -68,6 +69,14 @@ export default function Emocoes() {
           </Row>
         </Card>
       </View>
+
+      <Text style={[ui.h2, { marginTop: 10, marginBottom: 2 }]}>Do sentir à ação</Text>
+      <T muted small style={{ marginBottom: 10, lineHeight: 18 }}>Nomeie o que sente, entenda o que isso pede e escolha uma ação pequena.</T>
+      <Sentir />
+
+      <Text style={[ui.h2, { marginTop: 10, marginBottom: 2 }]}>Escrita terapêutica</Text>
+      <T muted small style={{ marginBottom: 10, lineHeight: 18 }}>Um convite por dia para escrever sobre o que sente. Sem certo ou errado.</T>
+      <Escrita strong={monthColor(today())[1]} />
     </Screen>
   );
 }
