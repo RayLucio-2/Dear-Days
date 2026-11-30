@@ -7,6 +7,12 @@ import { Linking, Platform } from 'react-native';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase, supabaseReady } from './supabase';
 
+/**
+ * Venda ligada? Com false, ninguém é bloqueado, não aparece teste grátis, planos nem cobrança.
+ * Para começar a vender, troque para true (o resto já está pronto).
+ */
+export const VENDAS = false;
+
 /** Preços mostrados no app. Mantenha iguais a PRECO_MENSAL / PRECO_ANUAL do Supabase. */
 export const PLANOS = {
   mensal: { nome: 'Mensal', valor: 14.9, sufixo: '/mês' },
@@ -37,6 +43,7 @@ const TOLERANCIA_DIAS = 3;
 const dias = (d: Date) => Math.max(0, Math.ceil((d.getTime() - Date.now()) / 864e5));
 
 export function acessoDe(s: Sub | null): Acesso {
+  if (!VENDAS) return { liberado: true, fase: 'desconhecida', dias: null, ate: null };
   // Sem assinatura carregada (offline, tabela ainda não criada, modo local): não bloqueia.
   if (!s) return { liberado: true, fase: 'desconhecida', dias: null, ate: null };
   const fimTeste = new Date(s.trial_ends_at);

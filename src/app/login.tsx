@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { VENDAS } from '@/lib/assinatura';
 import { supabase, supabaseReady } from '@/lib/supabase';
 import { useAuth, useSignedIn } from '@/lib/auth';
 import { Btn, Screen } from '@/components/ui';
@@ -86,7 +87,7 @@ export default function Login() {
               <Btn title={busy ? 'Aguarde...' : mode === 'entrar' ? 'Entrar' : mode === 'criar' ? 'Criar conta' : 'Enviar link'} onPress={go} disabled={busy} style={{ marginTop: 16 }} />
               {mode === 'criar' ? (
                 <Text style={st.legal}>
-                  7 dias grátis, sem cartão. Ao criar a conta, você concorda com os{' '}
+                  {VENDAS ? '7 dias grátis, sem cartão. ' : ''}Ao criar a conta, você concorda com os{' '}
                   <Text style={st.legalL} onPress={() => router.push('/termos')}>Termos de uso</Text> e a{' '}
                   <Text style={st.legalL} onPress={() => router.push('/privacidade')}>Política de privacidade</Text>.
                 </Text>

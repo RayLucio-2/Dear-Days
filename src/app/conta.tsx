@@ -10,7 +10,7 @@ import { useStore } from '@/lib/store';
 import { Btn, Card, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
 import { C, F } from '@/lib/theme';
 import { askPermission, avisosOf } from '@/lib/notify';
-import { ehCortesia, useAcesso, useAssinatura } from '@/lib/assinatura';
+import { ehCortesia, useAcesso, useAssinatura, VENDAS } from '@/lib/assinatura';
 import { ativarPush } from '@/lib/push';
 import { icalValido } from '@/lib/agenda';
 
@@ -78,7 +78,7 @@ export default function Conta() {
         <T muted small style={{ marginTop: 4 }}>{count} páginas com dados{local ? ', guardadas só neste aparelho' : ', sincronizadas com o site'}</T>
       </Card>
 
-      {!local ? <AssinaturaCard /> : null}
+      {!local && VENDAS ? <AssinaturaCard /> : null}
       {!local ? <Senha /> : null}
       <Avisos />
       {!local ? <Agenda /> : null}
@@ -110,13 +110,13 @@ export default function Conta() {
 }
 
 type AvisoK = 'tarefas' | 'habitos' | 'agua' | 'compras' | 'resumo';
-const OPC: { k: AvisoK; t: string; d: string }[] = [
+const OPC = ([
   { k: 'tarefas', t: 'Início das tarefas', d: 'Um aviso na hora marcada, com o primeiro passo. No máximo 8 por dia.' },
   { k: 'habitos', t: 'Hábitos e estudos no horário', d: 'Na hora que você escolheu no plano, com a versão de 2 minutos. Não avisa o que já foi feito.' },
   { k: 'agua', t: 'Beber água', d: '4 lembretes por dia (10h, 13h, 16h e 19h). Some se você já marcou os copos.' },
   { k: 'compras', t: 'Compras para esperar', d: 'Pergunta depois de 24 horas se você ainda quer comprar.' },
   { k: 'resumo', t: 'Resumo da semana', d: 'Um e-mail no domingo à noite com o que você fez. Sem cobrança, só para ver o caminho.' },
-];
+] as { k: AvisoK; t: string; d: string }[]).filter((o) => o.k !== 'resumo' || VENDAS); // o resumo por e-mail precisa do Resend: fica para quando for vender
 
 function Avisos() {
   const docs = useStore((s) => s.docs);
@@ -128,9 +128,10 @@ function Avisos() {
     setMsg('');
     if (v && k !== 'resumo') {
       if (Platform.OS === 'web') {
-        const r = await ativarPush();
-        if (!r.ok) { setMsg(r.msg || 'Não foi possível ligar os lembretes.'); return; }
-        setMsg('Pronto: este navegador vai receber os lembretes.');
+        const ok = await askPermission();
+        if (!ok) { setMsg('O navegador não deixou mostrar avisos. Libere nas permissões do site (cadeado ao lado do endereço) e tente de novo.'); return; }
+        ativarPush().catch(() => null); // se o servidor estiver configurado, chega até com o site fechado
+        setMsg('Pronto! Os avisos chegam enquanto o Dear Days estiver aberto no navegador, mesmo em outra aba. No app do celular, chegam sempre.');
       } else {
         const ok = await askPermission();
         if (!ok) { setMsg('O celular não deixou enviar avisos. Libere nas configurações do aparelho, em Notificações.'); return; }

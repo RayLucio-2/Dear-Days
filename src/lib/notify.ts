@@ -1,6 +1,7 @@
 /**
- * Avisos no celular, poucos e gentis. Tudo é agendado no próprio aparelho
- * (não precisa de servidor). No navegador nada acontece.
+ * Avisos poucos e gentis, agendados no próprio aparelho (não precisa de servidor).
+ * No app: notificações do celular. No navegador: chegam enquanto o Dear Days estiver aberto
+ * (mesmo em outra aba ou minimizado). Para chegar com o site fechado, use o push do servidor (lib/push.ts).
  *
  * Ajustes em t-cfg.app.avisos: { tarefas, agua, compras } (desligados até a pessoa ligar).
  */
@@ -13,7 +14,19 @@ import { estudouEm, materias } from './estudos';
 import { leuEm, planoLeitura } from './leitura';
 import { addDays, key, minutes, today } from './dates';
 
-const ON = Platform.OS !== 'web';
+const WEB = Platform.OS === 'web';
+const ON = !WEB;
+let webTimers: ReturnType<typeof setTimeout>[] = [];
+const webPerm = () => WEB && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted';
+
+function mostrarWeb(title: string, body: string) {
+  const opts = { body, icon: '/icon-192.png', badge: '/icon-192.png', tag: title };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then((reg) => { if (reg) return reg.showNotification(title, opts); new Notification(title, opts); }).catch(() => { try { new Notification(title, opts); } catch {} });
+  } else {
+    try { new Notification(title, opts); } catch {}
+  }
+}
 const CH = 'lembretes';
 const MAX_TAREFAS_DIA = 8; // aviso demais vira ruído
 const AGUA = [10, 13, 16, 19];
@@ -38,7 +51,11 @@ export async function initNotifications() {
 }
 
 export async function askPermission(): Promise<boolean> {
-  if (!ON) return false;
+  if (WEB) {
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    if (Notification.permission === 'granted') return true;
+    return (await Notification.requestPermission()) === 'granted';
+  }
   await initNotifications();
   const cur = await Notifications.getPermissionsAsync();
   if (cur.granted) return true;
@@ -47,7 +64,12 @@ export async function askPermission(): Promise<boolean> {
 }
 
 async function at(identifier: string, title: string, body: string, date: Date) {
-  if (date.getTime() <= Date.now() + 30000) return;
+  const falta = date.getTime() - Date.now();
+  if (falta <= 30000) return;
+  if (WEB) {
+    if (falta < 2 * 864e5) webTimers.push(setTimeout(() => mostrarWeb(title, body), falta));
+    return;
+  }
   await Notifications.scheduleNotificationAsync({
     identifier,
     content: { title, body },
@@ -62,12 +84,19 @@ const withTime = (d: Date, hhmm: string) => {
 
 /** Refaz os avisos de hoje e amanhã a partir dos dados. Os do cronômetro ficam de fora. */
 export async function syncNotifications(docs: Docs) {
-  if (!ON) return;
   const av = avisosOf(docs);
-  const perm = await Notifications.getPermissionsAsync().catch(() => null);
-  const old = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
-  await Promise.all(old.filter((n) => n.identifier.startsWith('plan-')).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => {})));
-  if (!perm?.granted || (!av.tarefas && !av.habitos && !av.agua && !av.compras)) return;
+  let granted = false;
+  if (WEB) {
+    webTimers.forEach(clearTimeout);
+    webTimers = [];
+    granted = webPerm();
+  } else {
+    const perm = await Notifications.getPermissionsAsync().catch(() => null);
+    const old = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
+    await Promise.all(old.filter((n) => n.identifier.startsWith('plan-')).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => {})));
+    granted = !!perm?.granted;
+  }
+  if (!granted || (!av.tarefas && !av.habitos && !av.agua && !av.compras)) return;
   await initNotifications();
 
   for (const d of [today(), addDays(today(), 1)]) {

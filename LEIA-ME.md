@@ -260,6 +260,24 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
 - **Quero parar**: campos "como deixar mais difícil" e "o que fazer no lugar".
 - **Lembretes de hábitos e estudos**: em Conta > Avisos, "Hábitos e estudos no horário". No site, publique de novo a função: `npx supabase functions deploy lembretes --no-verify-jwt`.
 
+## 10. Uso pessoal (sem venda) e app no celular
+
+**Venda desligada:** em `src/lib/assinatura.ts`, `VENDAS = false`. Ninguém é bloqueado e não aparecem teste grátis, planos nem cobrança. Para vender, troque para `true`.
+
+**Avisos no navegador:** em Conta > Avisos. Chegam enquanto o Dear Days estiver aberto no navegador (mesmo em outra aba). No app do celular chegam sempre, sem precisar de servidor.
+
+**Gerar o app (APK) para Android:**
+1. Crie uma conta grátis em expo.dev.
+2. Na pasta do projeto:
+   ```
+   npx eas-cli@latest login
+   npx eas-cli@latest init
+   npx eas-cli@latest build -p android --profile preview
+   ```
+   Na primeira vez, aceite criar a chave do app (keystore). O build leva de 10 a 20 minutos e termina com um link e um QR code.
+3. No celular, abra o link, baixe o APK e instale (o Android vai pedir para permitir instalar apps desta fonte).
+4. No Supabase, em Authentication > URL Configuration > Redirect URLs, adicione `deardays://**`.
+
 ## Comandos úteis
 
 | Comando | Para quê |
