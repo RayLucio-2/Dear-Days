@@ -5,11 +5,24 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, F, R } from '@/lib/theme';
 import { useStore } from '@/lib/store';
 import { tap } from '@/lib/actions';
-import { router, usePathname } from 'expo-router';
+import { router, useGlobalSearchParams, usePathname } from 'expo-router';
+import { DICAS } from '@/lib/dicas';
 import { DEF_TABS, listOf, MOBILE_TABS, TAB_VIEWS } from '@/lib/prefs';
 import { useWide } from '@/lib/layout';
 
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
+  // "Como preencher" entra logo depois do título da página, até a pessoa tocar em "Entendi"
+  const path = usePathname();
+  const { k: tk } = useGlobalSearchParams<{ k?: string }>();
+  const rota = path.replace(/^\//, '').split('/')[0];
+  const dk = rota === 'ferramenta' ? String(tk || '') : rota;
+  const vista = useStore((st) => !!st.docs['t-cfg']?.app?.dicas?.[dk]);
+  const dica = DICAS[dk];
+  if (dica && !vista) {
+    const arr = React.Children.toArray(children);
+    arr.splice(Math.min(dica.pos ?? 1, arr.length), 0, <ComoPreencher key="como-preencher" k={dk} />);
+    children = arr;
+  }
   const body = scroll ? (
     <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
       <View style={s.wrap}>{children}</View>
@@ -18,6 +31,29 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
     <View style={[s.wrap, { flex: 1, padding: 16 }]}>{children}</View>
   );
   return <SafeAreaView edges={['top']} style={s.safe}>{body}</SafeAreaView>;
+}
+
+/** Cartão de primeira vez com exemplos de como preencher cada campo da página. */
+function ComoPreencher({ k }: { k: string }) {
+  const set = useStore((st) => st.set);
+  const d = DICAS[k];
+  return (
+    <View style={s.dica} accessibilityRole="summary">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <Ionicons name="bulb-outline" size={18} color={C.accent} />
+        <Text style={[s.h2, { flex: 1 }]}>{d.titulo}</Text>
+      </View>
+      {d.itens.map(([o, ex]) => (
+        <View key={o} style={{ marginBottom: 9 }}>
+          <Text style={s.dicaO}>{o}</Text>
+          {ex ? <Text style={s.dicaEx}>Ex.: {ex}</Text> : null}
+        </View>
+      ))}
+      <Pressable onPress={() => set('t-cfg', `app.dicas.${k}`, true)} accessibilityRole="button" hitSlop={8} style={s.dicaBtn}>
+        <Text style={s.dicaBtnT}>Entendi</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 /** "‹ Mais" no topo das páginas que não estão nas abas, para voltar sem procurar. */
@@ -221,6 +257,11 @@ export const s = StyleSheet.create({
   num: { fontVariant: ['tabular-nums'] },
   // cartões sem borda nem sombra: só o branco sobre o creme
   card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 14 },
+  dica: { backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14, borderLeftWidth: 4, borderLeftColor: C.accent },
+  dicaO: { fontFamily: F.bodyMed, fontSize: 14, color: C.ink, lineHeight: 20 },
+  dicaEx: { fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 19, fontStyle: 'italic' },
+  dicaBtn: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: C.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
+  dicaBtnT: { fontFamily: F.bodySemi, fontSize: 14, color: '#fff' },
   cardClosed: { paddingVertical: 16, backgroundColor: C.glass },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 30 },
   foldIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

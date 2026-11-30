@@ -286,6 +286,13 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
 - **Juntados**: Plano de vida (pilares, roda da vida, áreas de foco, sonhos e metas para 5 anos), Fim de ano (memórias, reflexão semestral e carta) e Emoções (com Do sentir à ação e Escrita terapêutica dentro).
 - **Escondidos** (aparecem na busca do Mais e podem voltar em Personalizar ou em "Escolher o que aparece" no Dia): Hobbies, Gráficos, Semana e o cartão Alimentação.
 
+## 12. Dicas de preenchimento
+
+- Cada página mostra, na primeira vez, um cartão "Como preencher" com exemplos. Toque em "Entendi" para sumir.
+- Para ver todas de novo: Personalizar, "Mostrar as dicas de preenchimento de novo".
+- Os textos ficam em src/lib/dicas.ts.
+- O modelo pronto do edital do TJDFT foi retirado da página de estudo.
+
 ## Comandos úteis
 
 | Comando | Para quê |

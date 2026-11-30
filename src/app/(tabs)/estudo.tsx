@@ -15,52 +15,6 @@ import { C, F, R } from '@/lib/theme';
 
 /** Sugestões comuns em concursos de tribunal. Confira sempre no edital. */
 const SUGESTOES = ['Língua Portuguesa', 'Direito Constitucional', 'Direito Administrativo', 'Direito Civil', 'Direito Processual Civil', 'Direito Penal', 'Direito Processual Penal', 'Raciocínio Lógico', 'Informática', 'Legislação específica'];
-/**
- * Modelo inicial para o TJDFT (técnico e analista), com base no último edital de servidores (2022, FGV).
- * Ordem pensada para estudar: base primeiro, depois o que mais cai. "(analista)" = só no edital de analista.
- * Confira tudo no novo edital quando sair.
- */
-const MODELO_TJDFT: { n: string; top: string[] }[] = [
-  { n: 'Direito Constitucional', top: [
-    'Princípios fundamentais (arts. 1º a 4º)',
-    'Direitos e deveres individuais e coletivos (art. 5º): parte 1',
-    'Direitos e deveres individuais e coletivos (art. 5º): parte 2 e remédios constitucionais',
-    'Direitos sociais (arts. 6º a 11)',
-    'Nacionalidade e direitos políticos (arts. 12 a 16)',
-    'Organização do Estado: União, estados e municípios (arts. 18 a 31)',
-    'Distrito Federal e territórios (arts. 32 e 33)',
-    'Administração pública e servidores (arts. 37 a 41)',
-    'Poder Legislativo e processo legislativo (arts. 44 a 69)',
-    'Fiscalização e Tribunal de Contas (arts. 70 a 75)',
-    'Poder Executivo (arts. 76 a 91)',
-    'Poder Judiciário: disposições gerais e CNJ (arts. 92 a 103-B)',
-    'Poder Judiciário: STF, STJ e tribunais (arts. 101 a 126)',
-    'Funções essenciais à Justiça (arts. 127 a 135)',
-    'Controle de constitucionalidade (analista)',
-  ] },
-  { n: 'Direito Administrativo', top: [
-    'Princípios da administração pública (explícitos, implícitos e autotutela)',
-    'Organização administrativa: direta e indireta, desconcentração e descentralização',
-    'Autarquias, fundações, empresas públicas e sociedades de economia mista',
-    'Agentes públicos: classificação e regras da Constituição',
-    'Lei 8.112/1990: provimento, vacância, posse e exercício (arts. 1º a 39)',
-    'Lei 8.112/1990: direitos e vantagens',
-    'Lei 8.112/1990: deveres, proibições, responsabilidades e penalidades (arts. 116 a 142)',
-    'Lei 8.112/1990: processo administrativo disciplinar',
-    'Poderes administrativos (hierárquico, disciplinar, normativo e de polícia) e abuso de poder',
-    'Atos administrativos: elementos, atributos e classificação',
-    'Atos administrativos: anulação, revogação, cassação e convalidação',
-    'Processo administrativo: Lei 9.784/1999 e Lei distrital 2.834/2001',
-    'Controle da administração: administrativo, legislativo, Tribunais de Contas e judicial',
-    'Responsabilidade civil do Estado',
-    'Improbidade administrativa (Lei 8.429/1992, com a reforma de 2021)',
-    'Licitações e contratos: Lei 14.133/2021',
-    'Serviços públicos, concessões e PPP (Leis 8.987/1995 e 11.079/2004) (analista)',
-    'Bens públicos e intervenção na propriedade (analista)',
-    'Terceiro setor (analista)',
-    'LINDB e Lei Anticorrupção 12.846/2013 (analista)',
-  ] },
-];
 
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 const horas = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}` : `${min}m`);
@@ -191,16 +145,6 @@ export default function Estudo() {
       })}
       <Card title={ds.length ? 'Nova disciplina' : 'Monte seu edital'}>
         {!ds.length ? <T muted style={{ marginBottom: 8, lineHeight: 20 }}>Adicione as disciplinas e, dentro de cada uma, cole os assuntos do edital. Cada assunto que você marcar faz o gráfico subir.</T> : null}
-        {!ds.some((d) => MODELO_TJDFT.some((x) => x.n === d.n)) ? (
-          <Pressable accessibilityRole="button" style={[st.modelo, { borderColor: forte }]}
-            onPress={() => { salvarDiscs([...ds, ...MODELO_TJDFT.filter((x) => !ds.some((d) => d.n === x.n)).map((x) => ({ id: uid('d'), n: x.n, top: x.top.map((t) => ({ id: uid('t'), t })) }))]); if (!m.meta) set('t-est', `${base}.meta`, 300); success(); }}>
-            <Ionicons name="sparkles-outline" size={18} color={forte} />
-            <View style={{ flex: 1 }}>
-              <Text style={st.modeloT}>Usar o plano TJDFT: Constitucional e Administrativo</Text>
-              <T muted small style={{ lineHeight: 17 }}>35 assuntos na ordem de estudo, com base no último edital (2022, FGV). Os marcados “(analista)” são só do cargo de analista.</T>
-            </View>
-          </Pressable>
-        ) : null}
         <Row>
           <TextInput value={nova} onChangeText={setNova} placeholder="ex.: Direito Constitucional" placeholderTextColor={C.placeholder} style={st.inp} onSubmitEditing={() => addDisc()} />
           <Btn title="Adicionar" color={forte} onPress={() => addDisc()} />
@@ -332,6 +276,4 @@ const st = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 10, minHeight: 32, justifyContent: 'center', backgroundColor: C.surface },
   chipT: { fontFamily: F.body, fontSize: 12, color: C.ink },
   qN: { fontFamily: F.bodyMed, fontSize: 14, color: C.ink },
-  modelo: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderRadius: R.md, padding: 12, marginBottom: 12, backgroundColor: C.surface },
-  modeloT: { fontFamily: F.bodySemi, fontSize: 14, color: C.ink },
 });

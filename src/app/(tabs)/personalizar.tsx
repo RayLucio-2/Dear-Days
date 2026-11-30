@@ -121,6 +121,7 @@ export default function Personalizar() {
 
       <Row style={{ marginTop: 4 }}>
         <Btn kind="soft" title="Voltar ao padrão" icon="refresh-outline" onPress={reset} color={C.ink} />
+        <Btn kind="link" title="Mostrar as dicas de preenchimento de novo" icon="bulb-outline" color={C.accent} onPress={() => set('t-cfg', 'app.dicas', {})} />
         {msg ? <T muted small>{msg}</T> : null}
       </Row>
     </Screen>
