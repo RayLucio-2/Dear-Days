@@ -5,13 +5,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useDoc, useStore } from '@/lib/store';
 import { addDays, DIASL, fromKey, holiday, key, MESES, minutes, pad, today } from '@/lib/dates';
 import { brl, num } from '@/lib/money';
-import { CATS, CATSTRONG, dayInfo, dayQueue, EXER, FOOD, habits, MOODN, monthColor, Rule, rulesFor, Task, uid } from '@/lib/planner';
+import { CATS, CATSTRONG, dayInfo, dayQueue, FOOD, habits, MOODN, monthColor, Rule, rulesFor, Task, uid } from '@/lib/planner';
 import { Btn, DocCheck, Field, Fold, IconBtn, Row, Screen, Section, T, Total, s as ui } from '@/components/ui';
 import { DayNav } from '@/components/DayNav';
 import { EnergyPicker, Focus } from '@/components/Focus';
 import { Routine } from '@/components/Routine';
 import { moveAll, pendingIdx } from '@/lib/actions';
 import { CalEvent, downloadIcs } from '@/lib/gcal';
+import { AgendaDia } from '@/components/AgendaDia';
+import { Exercicio, resumoEx } from '@/components/Exercicio';
 import Svg, { Circle } from 'react-native-svg';
 import { TaskItem } from '@/components/TaskItem';
 import { Cup, Face } from '@/components/art';
@@ -128,17 +130,8 @@ export default function Dia() {
               <View style={{ flex: 1 }}><T muted small>dormi</T><Field doc={id} path="sleep" time /></View>
             </Row>
           </Fold>
-          <Fold id="dia-ex" title="Exercício" icon="walk-outline" color={CATSTRONG[2]} summary={doc.ex || 'não marcado'}>
-            <View style={st.opts}>
-              {EXER.map((e) => {
-                const on = doc.ex === e;
-                return (
-                  <Pressable key={e} onPress={() => set(id, 'ex', on ? '' : e)} style={[st.opt, on && { backgroundColor: strong, borderColor: strong }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                    <Text style={[st.optT, on && { color: '#fff' }]}>{e}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+          <Fold id="dia-ex" title="Exercício" icon="walk-outline" color={CATSTRONG[2]} summary={resumoEx(doc)}>
+            <Exercicio id={id} strong={strong} />
           </Fold>
           <Fold id="dia-food" title="Alimentação" icon="restaurant-outline" color={CATSTRONG[3]} summary={`${foodN} de 4 refeições anotadas`} startClosed>
             {FOOD.map(([k, l]) => (
@@ -305,6 +298,7 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
 
   return (
     <Fold id="dia-tarefas" title="Tarefas" icon="checkbox-outline" color={strong} summary={totalN ? `${doneN} de ${totalN} feitas` : 'nenhuma tarefa'}>
+      <AgendaDia id={id} strong={strong} />
       {!visible.length ? <T muted style={{ marginBottom: 10 }}>Nenhuma tarefa ainda. Toque em adicionar e, se for grande, quebre em subtarefas.</T> : null}
       {visible.map((x) =>
         x.kind === 'task' ? (
@@ -398,7 +392,7 @@ const st = StyleSheet.create({
   segB: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: 999,
     shadowColor: '#5A4A3A', shadowOpacity: 0, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   segT: { fontFamily: F.bodyMed, fontSize: 14, color: C.muted },
-  yest: { flexDirection: 'row', gap: 10, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: R.lg, padding: 14, marginTop: 12 },
+  yest: { flexDirection: 'row', gap: 10, backgroundColor: C.glass, borderRadius: R.lg, padding: 14, marginTop: 12 },
   yestT: { fontFamily: F.body, fontSize: 14, color: C.ink },
   pick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   pickB: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 12, minHeight: 36 },

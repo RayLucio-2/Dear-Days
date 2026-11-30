@@ -7,7 +7,10 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
-import { Docs, rulesFor, Task } from './planner';
+import { Docs, habits, rulesFor, Task } from './planner';
+import { marcaEm } from './atomico';
+import { estudouEm, materias } from './estudos';
+import { leuEm, planoLeitura } from './leitura';
 import { addDays, key, minutes, today } from './dates';
 
 const ON = Platform.OS !== 'web';
@@ -15,7 +18,7 @@ const CH = 'lembretes';
 const MAX_TAREFAS_DIA = 8; // aviso demais vira ruído
 const AGUA = [10, 13, 16, 19];
 
-export type Avisos = { tarefas?: boolean; agua?: boolean; compras?: boolean };
+export type Avisos = { tarefas?: boolean; habitos?: boolean; agua?: boolean; compras?: boolean; resumo?: boolean };
 export const avisosOf = (docs: Docs): Avisos => docs['t-cfg']?.app?.avisos || {};
 
 let ready = false;
@@ -64,7 +67,7 @@ export async function syncNotifications(docs: Docs) {
   const perm = await Notifications.getPermissionsAsync().catch(() => null);
   const old = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
   await Promise.all(old.filter((n) => n.identifier.startsWith('plan-')).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => {})));
-  if (!perm?.granted || (!av.tarefas && !av.agua && !av.compras)) return;
+  if (!perm?.granted || (!av.tarefas && !av.habitos && !av.agua && !av.compras)) return;
   await initNotifications();
 
   for (const d of [today(), addDays(today(), 1)]) {
@@ -81,6 +84,23 @@ export async function syncNotifications(docs: Docs) {
       list.sort((a, b) => a.time.localeCompare(b.time)).slice(0, MAX_TAREFAS_DIA).forEach((x) => {
         const when = withTime(d, x.time);
         if (when) at(`plan-${k}-${x.id}`, x.t, x.first ? `Comece por: ${x.first}` : 'Está na hora. Um passo de cada vez.', when);
+      });
+    }
+    if (av.habitos) {
+      habits(docs).forEach((h: any) => {
+        if (!h.quando || marcaEm(docs, h.id, d)) return;
+        const when = withTime(d, h.quando);
+        if (when) at(`plan-${k}-h${h.id}`, h.quem ? `Hora de ${String(h.n).toLowerCase()}` : String(h.n), h.min2 ? `Nem que seja 2 minutos: ${h.min2}.` : 'Cada vez que você faz é um voto.', when);
+      });
+      const pl = planoLeitura(docs);
+      if (pl.quando && !leuEm(docs, d)) {
+        const when = withTime(d, pl.quando);
+        if (when) at(`plan-${k}-leitura`, 'Hora da leitura', pl.min2 ? `Nem que seja 2 minutos: ${pl.min2}.` : 'Nem que seja 1 página. Cada uma conta.', when);
+      }
+      materias(docs).forEach((m) => {
+        if (!m.quando || estudouEm(docs, d, m.id)) return;
+        const when = withTime(d, m.quando);
+        if (when) at(`plan-${k}-e${m.id}`, `Hora de estudar ${m.n}`, m.min2 ? `Comece com 2 minutos: ${m.min2}.` : 'Comece com 2 minutos. Depois você decide.', when);
       });
     }
     if (av.agua) {
