@@ -13,7 +13,7 @@ import { C, F, R } from '@/lib/theme';
 
 const PASSOS = 3;
 /** Blocos que fazem sentido escolher no primeiro dia (os outros ficam em Personalizar). */
-const OPCOES = HOME_BLOCKS.filter(([k]) => ['hoje', 'potinho', 'tarefas', 'habitos', 'metas', 'financas', 'emocoes', 'caixa', 'atalhos'].includes(k));
+const OPCOES = HOME_BLOCKS.filter(([k]) => ['hoje', 'tarefas', 'habitos', 'metas', 'financas', 'emocoes', 'caixa', 'atalhos'].includes(k));
 
 /** Primeiro acesso: 3 passos curtos. Pode pular a qualquer momento. */
 export default function BemVindo() {

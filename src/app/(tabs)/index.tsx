@@ -14,7 +14,6 @@ import { DEF_FAV, DEF_HOME, FAV_VIEWS, hrefOf, listOf } from '@/lib/prefs';
 import { TOOLS } from '@/lib/tools';
 import { useAcesso } from '@/lib/assinatura';
 import { tap } from '@/lib/actions';
-import { Potinho } from '@/components/Potinho';
 import { EstudosHoje } from '@/components/EstudosHoje';
 import { LeituraHoje } from '@/components/LeituraHoje';
 import { Fogo, Jogo } from '@/components/Jogo';
@@ -202,7 +201,6 @@ export default function Inicio() {
         <T muted small>entradas {brl(fin.inc)} · saídas {brl(fin.out)}</T>
       </Card>
       </>),
-    potinho: () => <Potinho strong={strong} />,
     estudos: () => <EstudosHoje strong={strong} />,
     leitura: () => <LeituraHoje strong={strong} />,
     atalhos: () => <Atalhos strong={strong} soft={soft} />,

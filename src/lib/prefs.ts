@@ -40,11 +40,11 @@ export const DEF_TABS = ['dia', 'mes', 'habitos', 'financas', 'estudos', 'leitur
 export const MOBILE_TABS = 4;
 
 export const HOME_BLOCKS: [string, string][] = [
-  ['hoje', 'Resumo de hoje'], ['potinho', 'Potinho do mês'], ['estudos', 'Estudos e revisões'], ['leitura', 'Leitura de hoje'], ['atalhos', 'Atalhos'], ['caixa', 'Caixa de entrada e revisão'], ['tarefas', 'Tarefas de hoje'],
+  ['hoje', 'Resumo de hoje'], ['estudos', 'Estudos e revisões'], ['leitura', 'Leitura de hoje'], ['atalhos', 'Atalhos'], ['caixa', 'Caixa de entrada e revisão'], ['tarefas', 'Tarefas de hoje'],
   ['habitos', 'Hábitos e água'], ['metas', 'Metas do mês'], ['financas', 'Finanças do mês'], ['emocoes', 'Emoções do mês'],
   ['ferramentas', 'Ferramentas'], ['backup', 'Cópia de segurança'],
 ];
-export const DEF_HOME = ['hoje', 'potinho', 'caixa', 'tarefas', 'habitos', 'metas', 'financas'];
+export const DEF_HOME = ['hoje', 'caixa', 'tarefas', 'habitos', 'metas', 'financas'];
 
 /** Atalhos: páginas e ferramentas que podem virar cartão no Início. */
 export const FAV_VIEWS: [string, string, string][] = [

@@ -301,6 +301,9 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
 - 🎯 Desafio do dia, 🏅 selos e 🎁 surpresa (uma coisa boa que você escreveu há uns 30 dias).
 - 🌙 Fechar o dia (/noite) e 🗓️ Sua semana (/semana-resumo).
 - Para esconder: Personalizar, "Esconder o jogo do Início". Cálculos em src/lib/jogo.ts.
+- Placar no topo das páginas (Dia, Mês, Hábitos, Finanças, Estudos, Leitura, Emoções, Sono): src/components/Placar.tsx. Some junto com o jogo.
+- Títulos dos cartões ganham emoji pela lista EMOJI em src/components/ui.tsx.
+- O Potinho do mês saiu do app.
 
 ## Comandos úteis
 
