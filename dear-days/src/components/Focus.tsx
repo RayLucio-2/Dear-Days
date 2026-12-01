@@ -6,7 +6,7 @@ import { useTimer } from '@/lib/timer';
 import { moveTask, success, tomorrowOf } from '@/lib/actions';
 import { key, today } from '@/lib/dates';
 import { CATS, dayQueue, ENERGIA, QItem } from '@/lib/planner';
-import { SubList, subCount } from './TaskItem';
+import { SubList, subCount, toggleRuleSub } from './TaskItem';
 import { TimerDisc } from './TimerDisc';
 import { Btn, Row, T } from './ui';
 import { C, F, R } from '@/lib/theme';
@@ -113,6 +113,18 @@ export function Focus({ d, strong, soft, onExit }: { d: Date; strong: string; so
             <View style={[st.first, { borderColor: strong }]}>
               <Text style={[st.firstL, { color: strong }]}>Primeiro passo</Text>
               <Text style={st.firstT}>{cur.task.first}</Text>
+            </View>
+          ) : null}
+
+          {cur.kind === 'rule' && cur.r.first ? (
+            <View style={[st.first, { borderColor: strong }]}>
+              <Text style={[st.firstL, { color: strong }]}>Primeiro passo</Text>
+              <Text style={st.firstT}>{cur.r.first}</Text>
+            </View>
+          ) : null}
+          {cur.kind === 'rule' && (cur.r.sub || []).some((x) => String(x?.t || '').trim()) ? (
+            <View style={{ marginBottom: 6 }}>
+              <SubList id={id} i={-1} t={{ sub: (cur.r.sub || []).map((x, j) => ({ t: x.t, ok: !!docs[id]?.rsub?.[cur.r.id]?.[j] })) } as any} color={strong} big onToggle={(j) => toggleRuleSub(id, cur.r, j)} />
             </View>
           ) : null}
 
