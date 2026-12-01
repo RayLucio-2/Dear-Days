@@ -14,7 +14,7 @@ import { CalEvent, downloadIcs } from '@/lib/gcal';
 import { AgendaDia } from '@/components/AgendaDia';
 import { Exercicio, resumoEx } from '@/components/Exercicio';
 import Svg, { Circle } from 'react-native-svg';
-import { TaskItem } from '@/components/TaskItem';
+import { RuleItem, TaskItem } from '@/components/TaskItem';
 import { Cup, Face } from '@/components/art';
 import { C, F, R } from '@/lib/theme';
 
@@ -259,7 +259,8 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
   function makeRule(i: number) {
     const t = tl[i];
     if (!t?.t) return;
-    const r: Rule = { id: uid('r'), t: t.t, time: t.time || '', end: t.end || '', desc: t.desc || '', cat: t.cat || 0, days: [0, 1, 2, 3, 4, 5, 6], from: key(d) };
+    const sub = (Array.isArray(t.sub) ? t.sub : []).filter((x) => String(x?.t || '').trim()).map((x) => ({ t: String(x.t) }));
+    const r: Rule = { id: uid('r'), t: t.t, time: t.time || '', end: t.end || '', desc: t.desc || '', cat: t.cat || 0, days: [0, 1, 2, 3, 4, 5, 6], from: key(d), sub, first: t.first || '', est: t.est };
     push('t-rot', 'r', r);
     if (t.ok) set(id, `rd.${r.id}`, true);
     remove(id, 'tl', i);
@@ -287,20 +288,7 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
         x.kind === 'task' ? (
           <TaskItem key={'t' + x.i} id={id} i={x.i} t={x.task} strong={strong} onRepeat={() => makeRule(x.i)} startOpen={x.i === fresh} />
         ) : x.kind === 'rule' ? (
-          <View key={'r' + x.r.id} style={[st.rule, { borderLeftColor: CATSTRONG[x.r.cat || 0] }]}>
-            <Row>
-              <DocCheck doc={id} path={`rd.${x.r.id}`} color={strong} label="Tarefa fixa feita" />
-              <View style={{ flex: 1, paddingVertical: 6 }}>
-                <Text style={[ui.t, { fontFamily: F.bodyMed }, x.ok && st.done]}>{x.r.t}</Text>
-                <Row style={{ gap: 6, marginTop: 2 }}>
-                  {x.r.time ? <View style={[st.chip, { backgroundColor: CATS[x.r.cat || 0] }]}><Text style={st.chipT}>{x.r.time}{x.r.end ? '–' + x.r.end : ''}</Text></View> : null}
-                  <Ionicons name="repeat" size={13} color={C.muted} />
-                  <T muted small>fixa</T>
-                </Row>
-              </View>
-              <IconBtn icon="close" label="Não fazer hoje" onPress={() => set(id, `rs.${x.r.id}`, true)} size={18} />
-            </Row>
-          </View>
+          <RuleItem key={'r' + x.r.id} id={id} r={x.r} ok={x.ok} strong={strong} />
         ) : null,
       )}
       <Row style={{ justifyContent: 'space-between', marginTop: 6, flexWrap: 'wrap', rowGap: 4 }}>
