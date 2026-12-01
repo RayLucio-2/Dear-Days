@@ -17,6 +17,7 @@ import { tap } from '@/lib/actions';
 import { Potinho } from '@/components/Potinho';
 import { EstudosHoje } from '@/components/EstudosHoje';
 import { LeituraHoje } from '@/components/LeituraHoje';
+import { Fogo, Jogo } from '@/components/Jogo';
 
 const FCOL = ['#E7DCCF', '#E5D5D3', '#DDE3D3', '#DCE0E8', '#EADFC9', '#E2D8E6'].map(soft);
 
@@ -81,7 +82,8 @@ export default function Inicio() {
   const fin = finSums(docs, t);
   const metas = [0, 1, 2].map((i) => docs[mid]?.metas?.[i]).filter((x: any) => x?.t);
   const h = t.getHours();
-  const hello = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const hello = h < 12 ? 'Bom dia ☀️' : h < 18 ? 'Boa tarde 🌤️' : 'Boa noite 🌙';
+  const jogo = docs['t-cfg']?.app?.jogo !== false;
   const fer = holiday(t);
 
   const next = [
@@ -232,11 +234,13 @@ export default function Inicio() {
           <Text style={ui.h1}>{hello}</Text>
           <T muted small>{STATUS[status] ?? status}</T>
         </View>
+        {jogo ? <Fogo /> : null}
         <IconBtn icon="person-circle-outline" label={`Conta ${email ?? ''}`} onPress={() => router.push('/conta')} size={28} color={C.ink} />
       </View>
 
-      <Acoes strong={strong} soft={soft} />
       <AvisoAssinatura />
+      {jogo ? <Jogo strong={strong} soft={soft} /> : null}
+      <Acoes strong={strong} soft={soft} />
       {order.map((k) => <View key={k}>{B[k]()}</View>)}
     </Screen>
   );

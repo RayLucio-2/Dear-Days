@@ -15,6 +15,7 @@ import { C, F, R, setTema, Tema, TEMA } from '@/lib/theme';
 export default function Personalizar() {
   const cfg = useStore((s) => s.docs['t-cfg']) || {};
   const set = useStore((s) => s.set);
+  const jogoOn = useStore((s) => s.docs['t-cfg']?.app?.jogo) !== false;
   const wide = useWide();
   const [, strong] = monthColor(today());
   const th = cfg.theme || 'mes';
@@ -121,6 +122,8 @@ export default function Personalizar() {
 
       <Row style={{ marginTop: 4 }}>
         <Btn kind="soft" title="Voltar ao padrão" icon="refresh-outline" onPress={reset} color={C.ink} />
+        <Btn kind="link" title="Mostrar as dicas de preenchimento de novo" icon="bulb-outline" color={C.accent} onPress={() => set('t-cfg', 'app.dicas', {})} />
+        <Btn kind="link" title={jogoOn ? 'Esconder o jogo do Início (🔥, nível, jardim)' : 'Mostrar o jogo no Início (🔥, nível, jardim)'} icon="game-controller-outline" color={C.accent} onPress={() => set('t-cfg', 'app.jogo', !jogoOn)} />
         {msg ? <T muted small>{msg}</T> : null}
       </Row>
     </Screen>

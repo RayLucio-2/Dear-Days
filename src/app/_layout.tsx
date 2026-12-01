@@ -32,6 +32,8 @@ export default function RootLayout() {
         <Stack.Screen name="conta" options={{ presentation: 'modal' }} />
         <Stack.Screen name="caixa" options={{ presentation: 'modal' }} />
         <Stack.Screen name="revisao" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="noite" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="semana-resumo" options={{ presentation: 'modal' }} />
         <Stack.Screen name="assinatura" options={{ presentation: 'modal' }} />
         <Stack.Screen name="termos" options={{ presentation: 'modal' }} />
         <Stack.Screen name="privacidade" options={{ presentation: 'modal' }} />
