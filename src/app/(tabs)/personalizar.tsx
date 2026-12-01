@@ -6,7 +6,7 @@ import { today } from '@/lib/dates';
 import { COR, monthColor } from '@/lib/planner';
 import { useWide } from '@/lib/layout';
 import {
-  CUSTOM_SWATCHES, DEF_FAV, DEF_HOME, DEF_TABS, FAV_VIEWS, HOME_BLOCKS, isHex, listOf, MAX_FAV, MOBILE_TABS, START_OPTS, TAB_VIEWS, THEMES,
+  CUSTOM_SWATCHES, DEF_FAV, DEF_HOME, REPETE_DIA, DEF_TABS, FAV_VIEWS, HOME_BLOCKS, isHex, listOf, MAX_FAV, MOBILE_TABS, START_OPTS, TAB_VIEWS, THEMES,
 } from '@/lib/prefs';
 import { Btn, Card, H1, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R, setTema, Tema, TEMA } from '@/lib/theme';
@@ -15,6 +15,7 @@ import { C, F, R, setTema, Tema, TEMA } from '@/lib/theme';
 export default function Personalizar() {
   const cfg = useStore((s) => s.docs['t-cfg']) || {};
   const set = useStore((s) => s.set);
+  const jogoOn = useStore((s) => s.docs['t-cfg']?.app?.jogo) !== false;
   const wide = useWide();
   const [, strong] = monthColor(today());
   const th = cfg.theme || 'mes';
@@ -109,8 +110,8 @@ export default function Personalizar() {
         </Card>
 
         <Card title="Tela de Início" style={half}>
-          <T muted small style={{ marginBottom: 10 }}>O que aparece no Início, na ordem que você quiser.</T>
-          <OrderList k="home" def={DEF_HOME} options={HOME_BLOCKS} color={strong} />
+          <T muted small style={{ marginBottom: 10 }}>{jogoOn ? 'O que aparece no Início, abaixo do jogo. Tarefas, hábitos, estudos e leitura ficam no Dia para não repetir.' : 'O que aparece no Início, na ordem que você quiser.'}</T>
+          <OrderList k="home" def={DEF_HOME} options={jogoOn ? HOME_BLOCKS.filter(([k]) => !REPETE_DIA.includes(k)) : HOME_BLOCKS} color={strong} />
         </Card>
 
         <Card title="Atalhos do Início" style={half}>
@@ -122,6 +123,7 @@ export default function Personalizar() {
       <Row style={{ marginTop: 4 }}>
         <Btn kind="soft" title="Voltar ao padrão" icon="refresh-outline" onPress={reset} color={C.ink} />
         <Btn kind="link" title="Mostrar as dicas de preenchimento de novo" icon="bulb-outline" color={C.accent} onPress={() => set('t-cfg', 'app.dicas', {})} />
+        <Btn kind="link" title={jogoOn ? 'Esconder o jogo do Início (🔥, nível, jardim)' : 'Mostrar o jogo no Início (🔥, nível, jardim)'} icon="game-controller-outline" color={C.accent} onPress={() => set('t-cfg', 'app.jogo', !jogoOn)} />
         {msg ? <T muted small>{msg}</T> : null}
       </Row>
     </Screen>

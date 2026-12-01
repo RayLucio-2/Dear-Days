@@ -293,6 +293,18 @@ Ficam em `/termos` e `/privacidade` no site. **Revise o texto** em `src/lib/lega
 - Os textos ficam em src/lib/dicas.ts.
 - O modelo pronto do edital do TJDFT foi retirado da página de estudo.
 
+## 13. O jogo do Início
+
+- 🔥 Dias seguidos: conta qualquer coisa registrada no dia (humor, estudo, leitura, tarefa, hábito, água, desafio ou fechar o dia).
+- ⭐ XP e nível: aparecer 10, cada 10 min de estudo 5, cada 5 páginas 5, tarefa 5, hábito 5, fechar o dia 20, desafio 50.
+- 🪴 Jardim do mês: 🌱 por dia que você aparece, 🌷 a cada 7 dias seguidos.
+- 🎯 Desafio do dia, 🏅 selos e 🎁 surpresa (uma coisa boa que você escreveu há uns 30 dias).
+- 🌙 Fechar o dia (/noite) e 🗓️ Sua semana (/semana-resumo).
+- Para esconder: Personalizar, "Esconder o jogo do Início". Cálculos em src/lib/jogo.ts.
+- Placar no topo das páginas (Dia, Mês, Hábitos, Finanças, Estudos, Leitura, Emoções, Sono): src/components/Placar.tsx. Some junto com o jogo.
+- Títulos dos cartões ganham emoji pela lista EMOJI em src/components/ui.tsx.
+- O Potinho do mês saiu do app.
+
 ## Comandos úteis
 
 | Comando | Para quê |

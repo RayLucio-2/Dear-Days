@@ -7,8 +7,30 @@ import { useStore } from '@/lib/store';
 import { tap } from '@/lib/actions';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { DICAS } from '@/lib/dicas';
+import { Placar, TEM_PLACAR } from './Placar';
 import { DEF_TABS, listOf, MOBILE_TABS, TAB_VIEWS } from '@/lib/prefs';
 import { useWide } from '@/lib/layout';
+
+/** Emojis dos títulos de cartão: deixa cada parte reconhecível de longe. */
+const EMOJI: Record<string, string> = {
+  'Prioridades': '⭐', 'Tarefas': '✅', 'A fazer': '📝', 'Próximas tarefas': '⏭️', 'Prioridades da semana': '⭐', 'Metas e tarefas por dia': '🗒️',
+  '3 metas do mês': '🎯', 'Metas do mês': '🎯', 'Notas do mês': '📝', 'Hábitos do mês': '📅', 'Hábitos de hoje': '✨', 'Novo hábito': '🌱',
+  'Humor': '💭', 'Humor do mês': '💭', 'Humor da semana': '💭', 'Calendário das emoções': '🗓️', 'Emoções do mês': '💭', 'Sua flor do sentir': '🌸', 'Uma coisa boa de hoje': '💛',
+  'Água': '💧', 'Água por dia': '💧', 'Exercício': '👟', 'Alimentação': '🥗', 'Horários': '⏰', 'Registrar a noite': '🌙', 'Últimas 2 semanas': '📊',
+  'Contas a pagar': '🧾', 'Últimos lançamentos': '🧾', 'Entradas': '💵', 'Despesas fixas': '🏠', 'Despesas variáveis': '🛒', 'Parcelas': '💳', 'Outras despesas': '📦',
+  'Meta de economia': '🐷', 'Esperar 24h': '⏳', 'Saldo do mês': '💰', 'Saldo mês a mês': '📈', 'Gastos por categoria': '🍩', 'Dinheiro do mês': '💰',
+  'Revisar hoje': '🔁', 'Sua evolução': '📈', 'Horas por semana': '⏱️', 'Questões': '✍️', 'Data da prova': '📆', 'Como estudar sem desistir': '💡', 'Nova disciplina': '➕', 'Monte seu edital': '🧩',
+  'Lidos': '🏆', 'Suas leituras': '📚', 'Páginas por semana': '📖', 'Páginas acumuladas no ano': '📈', 'Quero ler': '🔖', 'Adicionar livro': '➕',
+  'Minha palavra para o ano': '✨', 'Em dezembro, quero estar…': '🎄', 'Áreas da vida': '🧭', 'Quero parar com algo': '🛑',
+  'Ferramentas': '🧰', 'Cópia de segurança': '💾', 'Aparência': '🎨', 'Cor do planner': '🎨', 'Abas': '📑', 'Tela de Início': '🏠', 'Atalhos do Início': '⚡', 'Abrir o app em': '🚪', 'Avisos': '🔔',
+};
+const EMOJI_PAG: Record<string, string> = { estudos: '📚', leitura: '📖', sono: '🌙', parar: '🛑', compras: '🛒', rotina: '🔁', mais: '✨', personalizar: '🎨' };
+const comEmoji = (t?: string) => {
+  if (!t) return t;
+  const base = t.replace(/ \(\d+\)$/, '');
+  const e = EMOJI[t] || EMOJI[base] || (/^Livros terminados/.test(t) ? '🏆' : '');
+  return e ? `${e} ${t}` : t;
+};
 
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
   // "Como preencher" entra logo depois do título da página, até a pessoa tocar em "Entendi"
@@ -18,9 +40,12 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
   const dk = rota === 'ferramenta' ? String(tk || '') : rota;
   const vista = useStore((st) => !!st.docs['t-cfg']?.app?.dicas?.[dk]);
   const dica = DICAS[dk];
-  if (dica && !vista) {
+  const comPlacar = TEM_PLACAR.includes(rota);
+  if ((dica && !vista) || comPlacar) {
     const arr = React.Children.toArray(children);
-    arr.splice(Math.min(dica.pos ?? 1, arr.length), 0, <ComoPreencher key="como-preencher" k={dk} />);
+    const pos = Math.min(DICAS[rota]?.pos ?? 1, arr.length);
+    const extra = [comPlacar ? <Placar key="placar" rota={rota} /> : null, dica && !vista ? <ComoPreencher key="como-preencher" k={dk} /> : null].filter(Boolean);
+    arr.splice(pos, 0, ...(extra as React.ReactElement[]));
     children = arr;
   }
   const body = scroll ? (
@@ -76,11 +101,12 @@ function VoltarMais() {
 }
 
 export function H1({ children, sub, color }: { children: React.ReactNode; sub?: string; color?: string }) {
+  const pag = usePathname().replace(/^\//, '').split('/')[0];
   return (
     <View style={{ marginBottom: 14 }}>
       <VoltarMais />
       {sub ? <Text style={[s.eyebrow, color ? { color } : null]}>{sub}</Text> : null}
-      <Text style={s.h1}>{children}</Text>
+      <Text style={s.h1}>{children}{EMOJI_PAG[pag] ? ` ${EMOJI_PAG[pag]}` : ''}</Text>
     </View>
   );
 }
@@ -90,7 +116,7 @@ export function Card({ title, children, style, right, tint }: { title?: string; 
     <View style={[s.card, tint ? { borderTopColor: tint, borderTopWidth: 4 } : null, style]}>
       {title ? (
         <View style={s.cardHead}>
-          <Text style={s.h2}>{title}</Text>
+          <Text style={s.h2}>{comEmoji(title)}</Text>
           {right}
         </View>
       ) : null}
@@ -128,9 +154,9 @@ export function Fold({ id, title, summary, children, right, icon, color = C.mute
     <View style={[s.card, closed && s.cardClosed]}>
       <Pressable onPress={() => set('t-cfg', `app.fechados.${id}`, !closed)} accessibilityRole="button" accessibilityState={{ expanded: !closed }}
         accessibilityLabel={`${title}${closed ? ', fechado' : ''}`} hitSlop={6} style={[s.foldHead, !closed && { marginBottom: 14 }]}>
-        {icon ? <Ionicons name={icon} size={18} color={color} style={{ opacity: 0.75 }} /> : null}
+        {comEmoji(title) === title && icon ? <Ionicons name={icon} size={18} color={color} style={{ opacity: 0.75 }} /> : null}
         <View style={{ flex: 1 }}>
-          <Text style={s.h2}>{title}</Text>
+          <Text style={s.h2}>{comEmoji(title)}</Text>
           {closed && summary ? <Text style={s.foldSum} numberOfLines={1}>{summary}</Text> : null}
         </View>
         {right}

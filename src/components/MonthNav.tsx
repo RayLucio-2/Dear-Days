@@ -15,7 +15,7 @@ export function MonthNav({ eyebrow }: { eyebrow: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginBottom: 14 }}>
       <View style={{ flex: 1 }}>
-        <Text style={[ui.eyebrow, { color: strong }]}>{eyebrow} · {d.getFullYear()}</Text>
+        <Text style={[ui.eyebrow, { color: strong }]}>{({ 'Mês': '🗓️ ', 'Hábitos': '✨ ', 'Finanças': '💰 ', 'Balanço emocional': '💭 ' } as Record<string, string>)[eyebrow] ?? ''}{eyebrow} · {d.getFullYear()}</Text>
         <Text style={ui.h1}>{MESES[d.getMonth()]}</Text>
       </View>
       <IconBtn icon="chevron-back" label="Mês anterior" onPress={() => setCur(key(addMonths(d, -1)))} />
