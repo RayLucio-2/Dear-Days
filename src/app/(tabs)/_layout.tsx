@@ -82,6 +82,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: C.ink,
         tabBarInactiveTintColor: C.faint,
         ...(wide

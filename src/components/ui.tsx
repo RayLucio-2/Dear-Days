@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, F, R } from '@/lib/theme';
@@ -32,6 +32,24 @@ const comEmoji = (t?: string) => {
   return e ? `${e} ${t}` : t;
 };
 
+/** Altura do teclado no celular (0 quando fechado ou no navegador). */
+function useTeclado(aoAbrir?: (altura: number) => void) {
+  const [h, setH] = useState(0);
+  const cb = useRef(aoAbrir);
+  useEffect(() => { cb.current = aoAbrir; });
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+      const alt = e.endCoordinates?.height || 0;
+      setH(alt);
+      cb.current?.(alt);
+    });
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setH(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return h;
+}
+
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
   // "Como preencher" entra logo depois do título da página, até a pessoa tocar em "Entendi"
   const path = usePathname();
@@ -40,6 +58,19 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
   const dk = rota === 'ferramenta' ? String(tk || '') : rota;
   const vista = useStore((st) => !!st.docs['t-cfg']?.app?.dicas?.[dk]);
   const dica = DICAS[dk];
+  // Teclado no celular: abre espaço embaixo e rola até o campo em que você está digitando
+  const scrollRef = useRef<any>(null);
+  const scrollY = useRef(0);
+  const kb = useTeclado((altura) => {
+    const campo = TextInput.State.currentlyFocusedInput() as any;
+    if (!campo?.measureInWindow || !scrollRef.current) return;
+    setTimeout(() => {
+      campo.measureInWindow((_x: number, y: number, _w: number, h: number) => {
+        const limite = Dimensions.get('window').height - altura - 24;
+        if (y + h > limite) scrollRef.current?.scrollTo({ y: scrollY.current + (y + h - limite) + 16, animated: true });
+      });
+    }, 60);
+  });
   const comPlacar = TEM_PLACAR.includes(rota);
   if ((dica && !vista) || comPlacar) {
     const arr = React.Children.toArray(children);
@@ -49,7 +80,8 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
     children = arr;
   }
   const body = scroll ? (
-    <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={[s.scroll, kb ? { paddingBottom: kb + 40 } : null]} keyboardShouldPersistTaps="handled"
+      onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32}>
       <View style={s.wrap}>{children}</View>
     </ScrollView>
   ) : (
