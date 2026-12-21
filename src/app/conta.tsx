@@ -109,13 +109,20 @@ export default function Conta() {
   );
 }
 
+<<<<<<< HEAD
 type AvisoK = 'tarefas' | 'habitos' | 'agua' | 'compras' | 'contas' | 'resumo';
+=======
+type AvisoK = 'tarefas' | 'habitos' | 'agua' | 'compras' | 'resumo';
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 const OPC = ([
   { k: 'tarefas', t: 'Início das tarefas', d: 'Um aviso na hora marcada, com o primeiro passo. No máximo 8 por dia.' },
   { k: 'habitos', t: 'Hábitos e estudos no horário', d: 'Na hora que você escolheu no plano, com a versão de 2 minutos. Não avisa o que já foi feito.' },
   { k: 'agua', t: 'Beber água', d: '4 lembretes por dia (10h, 13h, 16h e 19h). Some se você já marcou os copos.' },
   { k: 'compras', t: 'Compras para esperar', d: 'Pergunta depois de 24 horas se você ainda quer comprar.' },
+<<<<<<< HEAD
   { k: 'contas', t: 'Contas que vencem', d: 'Às 9h do dia do vencimento, para as contas fixas com dia marcado em Finanças que ainda não foram pagas.' },
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   { k: 'resumo', t: 'Resumo da semana', d: 'Um e-mail no domingo à noite com o que você fez. Sem cobrança, só para ver o caminho.' },
 ] as { k: AvisoK; t: string; d: string }[]).filter((o) => o.k !== 'resumo' || VENDAS); // o resumo por e-mail precisa do Resend: fica para quando for vender
 

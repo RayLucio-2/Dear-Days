@@ -33,7 +33,11 @@ Deno.serve(async (req) => {
   let enviados = 0;
 
   for (const [uid, lista] of porPessoa) {
+<<<<<<< HEAD
     const docs = await docsDe(db, uid, ['t-cfg', 'd-' + hoje, 't-rot', 't-wish', 't-habs', 't-est', 't-leit', 'm-' + hoje.slice(0, 7), 'f-' + hoje.slice(0, 7)]);
+=======
+    const docs = await docsDe(db, uid, ['t-cfg', 'd-' + hoje, 't-rot', 't-wish', 't-habs', 't-est', 't-leit', 'm-' + hoje.slice(0, 7)]);
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     const av = docs['t-cfg']?.app?.avisos ?? {};
     const doc = docs['d-' + hoje] ?? {};
     const avisos: Aviso[] = [];
@@ -67,6 +71,7 @@ Deno.serve(async (req) => {
         if (w < (j + 1) * 2 && naHora(h * 60)) avisos.push({ id: `${hoje}-agua${h}`, title: 'Um copo de água?', body: 'Pausa rápida para se hidratar.' });
       });
     }
+<<<<<<< HEAD
     if (av.contas && naHora(9 * 60)) {
       const f = docs['f-' + hoje.slice(0, 7)] ?? {};
       const val = (s: unknown) => { let t = String(s ?? '').replace(/[^\d,.]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); return parseFloat(t) || 0; };
@@ -81,6 +86,8 @@ Deno.serve(async (req) => {
         if (x && val(x.v) && !x.ok && x.d === hoje) avisos.push({ id: `${hoje}-ox${i}`, title: `${x.t || 'Despesa'} vence hoje`, body: `${reais(val(x.v))}. Se já pagou, marque em Finanças.` });
       });
     }
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     if (av.compras) {
       const l = docs['t-wish']?.l;
       (Array.isArray(l) ? l : []).forEach((x: any) => {

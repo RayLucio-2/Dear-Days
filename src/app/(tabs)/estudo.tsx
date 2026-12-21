@@ -6,7 +6,11 @@ import { useStore } from '@/lib/store';
 import { addDays, key, today } from '@/lib/dates';
 import { HAB_CORES, uid } from '@/lib/planner';
 import {
+<<<<<<< HEAD
   acertoPorSemana, agendarRevisoes, assuntosDoTexto, diasAte, Disciplina, discsDe, evolucao, MateriaPlus, materias, minutosPorDisc, minutosPorSemana, progresso, questoesDe, resumoQuestoes,
+=======
+  acertoPorSemana, agendarRevisoes, assuntosDoTexto, diasAte, Disciplina, discsDe, evolucao, MateriaPlus, materias, minutosPorSemana, progresso, questoesDe, resumoQuestoes,
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 } from '@/lib/estudos';
 import { success } from '@/lib/actions';
 import { Anel, Colunas, Evolucao, frase, Marcos } from '@/components/progresso';
@@ -51,7 +55,10 @@ export default function Estudo() {
   const acerto = acertoPorSemana(m);
   const horasSem = minutosPorSemana(docs, m.id);
   const faltam = diasAte(m.prova);
+<<<<<<< HEAD
   const porDisc = minutosPorDisc(docs, m.id);
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
   const salvarDiscs = (l: Disciplina[]) => set('t-est', `${base}.disc`, l);
   function addDisc(nome = nova) {
@@ -133,7 +140,11 @@ export default function Estudo() {
               <Row style={{ gap: 10 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={st.discN}>{d.n}</Text>
+<<<<<<< HEAD
                   <T muted small>{p.feitos} de {p.total} assuntos{p.total && p.feitos === p.total ? ' · concluída' : ''}{porDisc[d.id] ? ` · ${horas(porDisc[d.id])} estudadas` : ''}</T>
+=======
+                  <T muted small>{p.feitos} de {p.total} assuntos{p.total && p.feitos === p.total ? ' · concluída' : ''}</T>
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
                 </View>
                 <Text style={[st.discP, { color: forte }]}>{pc(p.pc)}</Text>
                 <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.faint} />

@@ -44,9 +44,13 @@ export const HOME_BLOCKS: [string, string][] = [
   ['habitos', 'Hábitos e água'], ['metas', 'Metas do mês'], ['financas', 'Finanças do mês'], ['emocoes', 'Emoções do mês'],
   ['ferramentas', 'Ferramentas'], ['backup', 'Cópia de segurança'],
 ];
+<<<<<<< HEAD
 export const DEF_HOME = ['caixa', 'metas', 'financas'];
 /** Blocos que repetem o Dia (ou o jogo do Início): não aparecem no Início enquanto o jogo está ligado. */
 export const REPETE_DIA = ['hoje', 'tarefas', 'habitos', 'estudos', 'leitura'];
+=======
+export const DEF_HOME = ['hoje', 'caixa', 'tarefas', 'habitos', 'metas', 'financas'];
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 /** Atalhos: páginas e ferramentas que podem virar cartão no Início. */
 export const FAV_VIEWS: [string, string, string][] = [

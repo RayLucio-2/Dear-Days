@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+=======
+import React, { useState } from 'react';
+import { Animated, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, F, R } from '@/lib/theme';
@@ -32,6 +37,7 @@ const comEmoji = (t?: string) => {
   return e ? `${e} ${t}` : t;
 };
 
+<<<<<<< HEAD
 /** Altura do teclado no celular (0 quando fechado ou no navegador). */
 function useTeclado(aoAbrir?: (altura: number) => void) {
   const [h, setH] = useState(0);
@@ -50,6 +56,8 @@ function useTeclado(aoAbrir?: (altura: number) => void) {
   return h;
 }
 
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
   // "Como preencher" entra logo depois do título da página, até a pessoa tocar em "Entendi"
   const path = usePathname();
@@ -58,6 +66,7 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
   const dk = rota === 'ferramenta' ? String(tk || '') : rota;
   const vista = useStore((st) => !!st.docs['t-cfg']?.app?.dicas?.[dk]);
   const dica = DICAS[dk];
+<<<<<<< HEAD
   // Teclado no celular: abre espaço embaixo e rola até o campo em que você está digitando
   const scrollRef = useRef<any>(null);
   const scrollY = useRef(0);
@@ -71,6 +80,8 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
       });
     }, 60);
   });
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   const comPlacar = TEM_PLACAR.includes(rota);
   if ((dica && !vista) || comPlacar) {
     const arr = React.Children.toArray(children);
@@ -80,8 +91,12 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
     children = arr;
   }
   const body = scroll ? (
+<<<<<<< HEAD
     <ScrollView ref={scrollRef} contentContainerStyle={[s.scroll, kb ? { paddingBottom: kb + 40 } : null]} keyboardShouldPersistTaps="handled"
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32}>
+=======
+    <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       <View style={s.wrap}>{children}</View>
     </ScrollView>
   ) : (

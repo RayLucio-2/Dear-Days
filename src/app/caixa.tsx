@@ -1,4 +1,5 @@
 import { useState } from 'react';
+<<<<<<< HEAD
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -105,6 +106,17 @@ function OrganizarIA({ l, strong }: { l: InboxItem[]; strong: string }) {
   );
 }
 
+=======
+import { Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { useStore } from '@/lib/store';
+import { capture, inboxTo, InboxItem, tomorrowOf } from '@/lib/actions';
+import { key, today } from '@/lib/dates';
+import { monthColor } from '@/lib/planner';
+import { Btn, Card, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
+import { C, F } from '@/lib/theme';
+
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 /** Caixa de entrada: tudo que foi anotado rápido, até você decidir o que fazer. */
 export default function Caixa() {
   const raw = useStore((s) => s.docs['t-inbox']?.l);
@@ -137,8 +149,11 @@ export default function Caixa() {
         <Btn title="Guardar" onPress={() => { capture(txt); setTxt(''); }} color={strong} disabled={!txt.trim()} />
       </Row>
 
+<<<<<<< HEAD
       <OrganizarIA l={l} strong={strong} />
 
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       {!l.length ? (
         <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
           <Text style={{ fontFamily: F.title, fontSize: 24, color: C.ink, marginTop: 8 }}>Caixa vazia</Text>

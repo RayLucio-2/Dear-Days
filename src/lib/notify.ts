@@ -8,12 +8,20 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
+<<<<<<< HEAD
 import { Docs, FIXAS, habits, rulesFor, Task } from './planner';
 import { marcaEm } from './atomico';
 import { estudouEm, materias } from './estudos';
 import { leuEm, planoLeitura } from './leitura';
 import { addDays, key, minutes, mkey, today } from './dates';
 import { num } from './money';
+=======
+import { Docs, habits, rulesFor, Task } from './planner';
+import { marcaEm } from './atomico';
+import { estudouEm, materias } from './estudos';
+import { leuEm, planoLeitura } from './leitura';
+import { addDays, key, minutes, today } from './dates';
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 const WEB = Platform.OS === 'web';
 const ON = !WEB;
@@ -32,7 +40,11 @@ const CH = 'lembretes';
 const MAX_TAREFAS_DIA = 8; // aviso demais vira ruído
 const AGUA = [10, 13, 16, 19];
 
+<<<<<<< HEAD
 export type Avisos = { tarefas?: boolean; habitos?: boolean; agua?: boolean; compras?: boolean; contas?: boolean; resumo?: boolean };
+=======
+export type Avisos = { tarefas?: boolean; habitos?: boolean; agua?: boolean; compras?: boolean; resumo?: boolean };
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 export const avisosOf = (docs: Docs): Avisos => docs['t-cfg']?.app?.avisos || {};
 
 let ready = false;
@@ -83,6 +95,7 @@ const withTime = (d: Date, hhmm: string) => {
   return m == null ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m / 60), m % 60);
 };
 
+<<<<<<< HEAD
 /** Contas fixas e outras despesas que vencem no dia e ainda não foram pagas. */
 export function contasDoDia(docs: Docs, d: Date) {
   const f = docs['f-' + mkey(d)] || {};
@@ -96,6 +109,8 @@ export function contasDoDia(docs: Docs, d: Date) {
   return out;
 }
 
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 /** Refaz os avisos de hoje e amanhã a partir dos dados. Os do cronômetro ficam de fora. */
 export async function syncNotifications(docs: Docs) {
   const av = avisosOf(docs);
@@ -110,7 +125,11 @@ export async function syncNotifications(docs: Docs) {
     await Promise.all(old.filter((n) => n.identifier.startsWith('plan-')).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => {})));
     granted = !!perm?.granted;
   }
+<<<<<<< HEAD
   if (!granted || (!av.tarefas && !av.habitos && !av.agua && !av.compras && !av.contas)) return;
+=======
+  if (!granted || (!av.tarefas && !av.habitos && !av.agua && !av.compras)) return;
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   await initNotifications();
 
   for (const d of [today(), addDays(today(), 1)]) {
@@ -146,9 +165,12 @@ export async function syncNotifications(docs: Docs) {
         if (when) at(`plan-${k}-e${m.id}`, `Hora de estudar ${m.n}`, m.min2 ? `Comece com 2 minutos: ${m.min2}.` : 'Comece com 2 minutos. Depois você decide.', when);
       });
     }
+<<<<<<< HEAD
     if (av.contas) {
       contasDoDia(docs, d).forEach((c, j) => at(`plan-${k}-conta${j}`, `${c.t} vence hoje`, `${c.v}. Se já pagou, marque em Finanças.`, new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0)));
     }
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     if (av.agua) {
       const w = Number(doc.water || 0);
       AGUA.forEach((h, j) => {

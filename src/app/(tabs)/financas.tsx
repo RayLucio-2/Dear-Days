@@ -1,9 +1,17 @@
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { addEntrada, addGasto, copiarMes, guardadoNoMes, historico, mesBase, mesVazio, pendentes, removerLancamento, restaNaCategoria } from '@/lib/fin';
 import { Caixinhas, Orcamento, ParaOnde, RepetirMes } from '@/components/FinExtras';
+=======
+import { useState } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { addEntrada, addGasto, historico, pendentes } from '@/lib/fin';
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 import { categoriaDe } from '@/lib/fala';
 import { success } from '@/lib/actions';
 import { useStore } from '@/lib/store';
@@ -31,6 +39,7 @@ export default function Financas() {
   const aberto = lanc ?? (novo === 'gasto' || novo === 'entrada' ? novo : null);
   const fechar = () => { setLanc(null); if (novo) router.setParams({ novo: undefined }); };
   const [todas, setTodas] = useState(false);
+<<<<<<< HEAD
   const [verHist, setVerHist] = useState(false);
   const [apagarH, setApagarH] = useState<number | null>(null);
   const { set } = useStore.getState();
@@ -46,6 +55,10 @@ export default function Financas() {
     const base = mesBase(docs, d);
     if (base) copiarMes(docs, base, d);
   }, [auto, id]); // eslint-disable-line react-hooks/exhaustive-deps
+=======
+  const { set } = useStore.getState();
+  const diaLanc = key(today()).slice(0, 7) === mkey(d) ? today() : d;
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
   return (
     <Screen>
@@ -56,7 +69,10 @@ export default function Financas() {
         <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
         <Text style={[st.heroV, S.bal < 0 && { color: C.danger }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
         <T muted small>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</T>
+<<<<<<< HEAD
         {guardado > 0 ? <T muted small>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</T> : null}
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       </View>
 
       <View style={st.tiles}>
@@ -76,6 +92,7 @@ export default function Financas() {
       </Row>
       <Btn kind="link" title="Importar extrato ou fatura do cartão" icon="document-text-outline" color={C.accent} onPress={() => router.push('/importar')} style={{ alignSelf: 'flex-start', marginBottom: 14 }} />
 
+<<<<<<< HEAD
       <RepetirMes d={d} strong={strong} />
 
       {pend.length ? (
@@ -103,6 +120,25 @@ export default function Financas() {
       {hist.length ? (
         <Card title="Últimos lançamentos" right={hist.length > 5 ? <Btn kind="link" title={verHist ? 'ver menos' : `ver todos (${hist.length})`} color={C.accent} onPress={() => setVerHist(!verHist)} /> : undefined}>
           {(verHist ? hist : hist.slice(0, 5)).map((x, i) => (
+=======
+      {pend.length ? (
+        <Card title="Contas a pagar" right={pend.length > 4 ? <Btn kind="link" title={todas ? 'ver menos' : `ver todas (${pend.length})`} color={C.accent} onPress={() => setTodas(!todas)} /> : undefined}>
+          {(todas ? pend : pend.slice(0, 4)).map((x) => (
+            <Row key={x.k} style={[st.line, { paddingVertical: 8, gap: 10 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[ui.t, { fontFamily: F.bodyMed }]}>{x.t}</Text>
+                <T muted small>{x.sub} · {brl(x.v)}</T>
+              </View>
+              <Btn kind="soft" title="Marcar paga" color={strong} style={{ minHeight: 38 }} onPress={() => { set(x.doc, x.path, true); success(); }} />
+            </Row>
+          ))}
+        </Card>
+      ) : null}
+
+      {hist.length ? (
+        <Card title="Últimos lançamentos">
+          {hist.slice(0, 5).map((x, i) => (
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
             <Row key={i} style={[st.line, { paddingVertical: 6 }]}>
               <Ionicons name={x.tipo === 'entrada' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={18} color={x.tipo === 'entrada' ? C.ok : C.muted} />
               <View style={{ flex: 1 }}>
@@ -110,6 +146,7 @@ export default function Financas() {
                 <T muted small>{x.d.slice(8, 10)}/{x.d.slice(5, 7)}{x.tipo === 'gasto' && typeof x.c === 'number' ? ` · ${VARIA[x.c]}` : ''}</T>
               </View>
               <Text style={[ui.t, ui.num, x.tipo === 'entrada' && { color: C.ok }]}>{x.tipo === 'entrada' ? '+' : ''}{brl(num(x.v))}</Text>
+<<<<<<< HEAD
               {apagarH === i ? (
                 <Btn kind="link" title="Apagar" color={C.danger} onPress={() => { removerLancamento(d, hist.length - 1 - i); setApagarH(null); }} />
               ) : <IconBtn icon="close" label={`Apagar ${x.t}`} size={14} color={C.faint} onPress={() => setApagarH(i)} />}
@@ -121,6 +158,13 @@ export default function Financas() {
 
       <ParaOnde d={d} strong={strong} />
 
+=======
+            </Row>
+          ))}
+        </Card>
+      ) : null}
+
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       <Lancar tipo={aberto} dia={diaLanc} strong={strong} onClose={fechar} />
 
       <Fold id="fin-inc" title="Entradas" icon="arrow-down-circle-outline" color={C.ok} summary={brl(S.inc)}>
@@ -133,17 +177,27 @@ export default function Financas() {
         <Total label="Total" value={brl(S.inc)} strong />
       </Fold>
 
+<<<<<<< HEAD
       <Fold id="fin-fix" title="Despesas fixas" icon="home-outline" color={strong} summary={brl(S.fix)} right={<T muted small>vence · pago</T>}>
+=======
+      <Fold id="fin-fix" title="Despesas fixas" icon="home-outline" color={strong} summary={brl(S.fix)} right={<T muted small>pago</T>}>
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
         {FIXAS.map((l, i) => (
           <Row key={l}>
             <Text style={st.lbl}>{l}</Text>
             <Field doc={id} path={`fix.${i}.v`} placeholder="R$" keyboardType="decimal-pad" style={st.money} />
+<<<<<<< HEAD
             <Field doc={id} path={`fix.${i}.dia`} placeholder="dia" keyboardType="number-pad" maxLength={2} style={st.dia} accessibilityLabel={`Dia de vencimento de ${l}`} />
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
             <DocCheck doc={id} path={`fix.${i}.ok`} color={strong} label={`${l} pago`} />
           </Row>
         ))}
         <Total label="Total" value={brl(S.fix)} strong />
+<<<<<<< HEAD
         <T muted small style={{ marginTop: 6 }}>Coloque o dia do vencimento para a conta aparecer na ordem certa e, se ligar em Conta &gt; Avisos, receber lembrete.</T>
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       </Fold>
 
       <Fold id="fin-var" title="Despesas variáveis" icon="cart-outline" color={strong} summary={brl(S.va)}>
@@ -159,7 +213,10 @@ export default function Financas() {
       <Parcelas id={id} d={d} strong={strong} />
       <Outras id={id} d={d} strong={strong} />
       <Espera strong={strong} />
+<<<<<<< HEAD
       <Caixinhas d={d} strong={strong} metaMes={S.save} />
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
       <Fold id="fin-meta" title="Meta de economia" icon="flag-outline" color={C.ok} summary={S.goal ? `quero juntar ${brl(S.goal)}` : "para que quer juntar?"}>
         <Field doc={id} path="goal.what" placeholder="Para que quero juntar" />
@@ -168,7 +225,10 @@ export default function Financas() {
           <View style={{ flex: 1 }}><T muted small>guardar este mês</T><Field doc={id} path="goal.month" placeholder="R$" keyboardType="decimal-pad" /></View>
         </Row>
         {S.save ? <T muted small style={{ marginTop: 8 }}>{S.bal >= S.save ? 'O saldo do mês cobre o valor que você quer guardar.' : `Faltam ${brl(S.save - Math.max(S.bal, 0))} no saldo para guardar o valor do mês.`}</T> : null}
+<<<<<<< HEAD
         {S.save && guardado ? <T muted small>Nas caixinhas, já guardou {brl(guardado)} de {brl(S.save)} este mês.</T> : null}
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       </Fold>
     </Screen>
   );
@@ -176,7 +236,10 @@ export default function Financas() {
 
 /** Janela para lançar um gasto ou uma entrada com poucos toques. */
 function Lancar({ tipo, dia, strong, onClose }: { tipo: 'gasto' | 'entrada' | null; dia: Date; strong: string; onClose: () => void }) {
+<<<<<<< HEAD
   const docs = useStore((s) => s.docs);
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   const [v, setV] = useState('');
   const [t, setT] = useState('');
   const [cat, setCat] = useState<number | null>(null);
@@ -216,12 +279,15 @@ function Lancar({ tipo, dia, strong, onClose }: { tipo: 'gasto' | 'entrada' | nu
               })}
             </View>
           ) : null}
+<<<<<<< HEAD
           {tipo === 'gasto' ? (() => {
             const r = restaNaCategoria(docs, dia, c);
             if (r == null) return null;
             const depois = r - valor;
             return <T small style={{ color: depois < 0 ? C.danger : C.muted }}>{depois < 0 ? `Com esse gasto, passa ${brl(-depois)} do limite de ${VARIA[c]}.` : `Depois desse gasto, restam ${brl(depois)} em ${VARIA[c]} este mês.`}</T>;
           })() : null}
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
           <Btn title={valor ? `Salvar ${brl(valor)}` : 'Salvar'} icon="checkmark" onPress={salvar} disabled={!valor} color={tipo === 'gasto' ? strong : C.ok} style={{ minHeight: 50 }} />
           <T muted small style={{ textAlign: 'center' }}>Dica: no botão + de qualquer tela, escreva “gastei 32 no mercado”.</T>
         </View>
@@ -421,7 +487,10 @@ const st = StyleSheet.create({
   track: { height: 10, backgroundColor: C.sand, borderRadius: 5, marginTop: 4, overflow: 'hidden' },
   fill: { height: 10, borderRadius: 5 },
   money: { flex: 0, width: 110, textAlign: 'right' },
+<<<<<<< HEAD
   dia: { flex: 0, width: 44, textAlign: 'center' },
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   lbl: { flex: 1, fontFamily: F.body, fontSize: 14, color: C.ink },
   line: { borderBottomWidth: 1, borderBottomColor: C.hair },
   done: { textDecorationLine: 'line-through', color: C.muted },

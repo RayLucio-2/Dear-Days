@@ -13,12 +13,18 @@ export type Materia = {
   min2?: string; premio?: string; meta?: number; // minutos por semana
   criado?: string;
 };
+<<<<<<< HEAD
 /** d = disciplina e tp = assunto (ids de dentro da matéria), quando você escolhe. */
 export type Sessao = { m: string; min: number; o?: string; d?: string; tp?: string };
 export type Revisao = { id: string; m: string; t: string; d: string; n: number; ok?: boolean };
 export type Ativo = { m: string; ini: string; alvo: number; d?: string; tp?: string };
 /** O que foi estudado dentro da matéria (disciplina e assunto) e se o assunto terminou. */
 export type Escolha = { d?: string; tp?: string; concluir?: boolean };
+=======
+export type Sessao = { m: string; min: number; o?: string };
+export type Revisao = { id: string; m: string; t: string; d: string; n: number; ok?: boolean };
+export type Ativo = { m: string; ini: string; alvo: number };
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 export const INTERVALOS = [1, 7, 30];
 
@@ -46,6 +52,7 @@ export function ontemSemEstudo(docs: Docs, mat: Materia) {
 export const revisoes = (docs: Docs): Revisao[] => (Array.isArray(docs['t-est']?.rev) ? docs['t-est'].rev.filter((x: Revisao) => x && x.id) : []);
 export const revisoesHoje = (docs: Docs) => revisoes(docs).filter((r) => !r.ok && r.d <= key(today()));
 
+<<<<<<< HEAD
 /** "Disciplina: assunto" (ou só a disciplina) para mostrar e para as revisões. */
 export function nomeEscolha(docs: Docs, m: string, e: Escolha) {
   const mat = materias(docs).find((x) => x.id === m) as MateriaPlus | undefined;
@@ -80,11 +87,21 @@ export function salvarSessao(m: string, min: number, o: string, agendar: boolean
   if (agendar && texto) {
     const atual: Revisao[] = Array.isArray(get('t-est', 'rev')) ? get('t-est', 'rev') : [];
     const novas = INTERVALOS.map((dias, i) => ({ id: uid('v'), m, t: texto, d: key(addDays(quando, dias)), n: i + 1 }));
+=======
+/** Guarda a sessão no dia e, se tiver o que revisar, agenda as revisões. */
+export function salvarSessao(m: string, min: number, o: string, agendar: boolean, quando = today()) {
+  const { push, get, set } = useStore.getState();
+  push('d-' + key(quando), 'est', { m, min: Math.max(1, Math.round(min)), o: o.trim() || undefined });
+  if (agendar && o.trim()) {
+    const atual: Revisao[] = Array.isArray(get('t-est', 'rev')) ? get('t-est', 'rev') : [];
+    const novas = INTERVALOS.map((dias, i) => ({ id: uid('v'), m, t: o.trim(), d: key(addDays(quando, dias)), n: i + 1 }));
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     // guarda só as últimas 300 revisões para não crescer para sempre
     set('t-est', 'rev', [...atual.filter((r) => !r.ok || r.d >= key(addDays(today(), -60))), ...novas].slice(-300));
   }
 }
 
+<<<<<<< HEAD
 /** Minutos estudados de cada disciplina de uma matéria (desde sempre). */
 export function minutosPorDisc(docs: Docs, m: string) {
   const out: Record<string, number> = {};
@@ -95,6 +112,8 @@ export function minutosPorDisc(docs: Docs, m: string) {
   return out;
 }
 
+=======
+>>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 export const quandoBR = (iso: string) => {
   const d = fromKey(iso);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
