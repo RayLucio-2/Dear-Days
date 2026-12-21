@@ -92,17 +92,17 @@ export default function TabsLayout() {
               tabBarVariant: 'material' as const,
               tabBarLabelPosition: 'beside-icon' as const,
               tabBarStyle: {
-                backgroundColor: C.bg, borderRightColor: C.hair, width: 230, minWidth: 230, maxWidth: 230, flexGrow: 0, flexShrink: 0, paddingTop: 20,
+                backgroundColor: C.surface, borderRightColor: C.line, borderRightWidth: 1, width: 248, minWidth: 248, maxWidth: 248, flexGrow: 0, flexShrink: 0, paddingTop: 24, paddingHorizontal: 8,
                 // janela baixa (notebook, zoom): o menu rola sozinho em vez de empurrar a página para fora da tela
                 ...(Platform.OS === 'web' ? ({ maxHeight: '100vh', overflowY: 'auto', paddingBottom: 20 } as any) : null),
               },
-              tabBarItemStyle: { justifyContent: 'flex-start', paddingHorizontal: 14, borderRadius: 12, marginHorizontal: 8, marginVertical: 1, minHeight: 44 },
-              tabBarActiveBackgroundColor: C.surface,
-              tabBarLabelStyle: { fontFamily: F.body, fontSize: 14, marginLeft: 10 },
+              tabBarItemStyle: { justifyContent: 'flex-start', paddingHorizontal: 14, borderRadius: 13, marginHorizontal: 6, marginVertical: 3, minHeight: 46 },
+              tabBarActiveBackgroundColor: C.sand,
+              tabBarLabelStyle: { fontFamily: F.bodyMed, fontSize: 13, marginLeft: 10 },
             }
           : {
-              tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.hair, elevation: 0, shadowOpacity: 0, ...(Platform.OS === 'web' ? { height: 70, paddingTop: 6, paddingBottom: 12 } : null) },
-              tabBarLabelStyle: { fontFamily: F.body, fontSize: 11, lineHeight: 16, paddingBottom: 2 },
+              tabBarStyle: { backgroundColor: C.surface, borderTopColor: C.line, borderTopWidth: 1, elevation: 0, shadowOpacity: 0, ...(Platform.OS === 'web' ? { height: 72, paddingTop: 7, paddingBottom: 12 } : null) },
+              tabBarLabelStyle: { fontFamily: F.bodyMed, fontSize: 10, lineHeight: 15, paddingBottom: 2 },
             }),
         tabBarIcon: ({ focused, color, size }) => <Ionicons name={ICON[route.name]?.[focused ? 1 : 0] ?? 'ellipse'} size={wide ? 20 : size - 2} color={color as string} />,
       })}>

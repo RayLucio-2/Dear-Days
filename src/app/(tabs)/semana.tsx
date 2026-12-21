@@ -38,7 +38,7 @@ export default function Semana() {
         {Array.from({ length: 7 }, (_, i) => {
           const x = addDays(s0, i), k = key(x), inf = dayInfo(docs, x), fer = holiday(x);
           return (
-            <View key={k} style={[st.day, { width: wide ? '32%' : '100%' }, k === tk && { borderColor: strong, borderWidth: 1.5 }]}>
+            <View key={k} style={[st.day, { width: wide ? '24%' : '100%' }, k === tk && { borderColor: strong, borderWidth: 1.5 }]}>
               <Pressable onPress={() => { setCur(k); router.navigate('/dia'); }} accessibilityRole="button" style={[st.dayHead, { backgroundColor: k === tk ? soft : C.sand }]}>
                 <Text style={st.dayN}>{DIAS[i]} <Text style={{ fontFamily: F.title, fontSize: 18 }}>{pad(x.getDate())}/{pad(x.getMonth() + 1)}</Text></Text>
                 <Row style={{ gap: 6 }}>
@@ -90,11 +90,11 @@ export default function Semana() {
 const st = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginBottom: 4 },
   days: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 12 },
-  day: { backgroundColor: C.surface, borderRadius: R.lg, overflow: 'hidden' },
-  dayHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8 },
+  day: { backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: C.hair },
+  dayHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 13, paddingVertical: 10 },
   dayN: { fontFamily: F.bodySemi, fontSize: 12, color: C.ink, textTransform: 'uppercase', letterSpacing: 1 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  area: { borderWidth: 0, borderRadius: 0, minHeight: 70, margin: 0, backgroundColor: C.surface },
+  area: { borderWidth: 0, borderRadius: 0, minHeight: 84, margin: 0, paddingHorizontal: 13, backgroundColor: C.surface },
   cols: { flexDirection: 'row', gap: 12 },
   n: { fontFamily: F.title, fontSize: 20, width: 16 },
   empty: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.sand },

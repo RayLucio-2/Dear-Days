@@ -13,8 +13,10 @@ import { endLabel, finSums, FIXAS, monthColor, oxList, parcList, parcOf, uid, VA
 import { Btn, Card, DocCheck, Field, Fold, IconBtn, Row, Screen, T, Total, s as ui } from '@/components/ui';
 import { MonthNav } from '@/components/MonthNav';
 import { C, F, R } from '@/lib/theme';
+import { useWide } from '@/lib/layout';
 
 export default function Financas() {
+  const wide = useWide();
   const cur = useStore((s) => s.cur);
   const docs = useStore((s) => s.docs);
   const d = fromKey(cur);
@@ -52,21 +54,23 @@ export default function Financas() {
       <MonthNav eyebrow="Finanças" />
       <T muted small style={{ marginTop: -8, marginBottom: 12 }}>Digite os valores com vírgula, como 1.250,90.</T>
 
-      <View style={st.hero}>
-        <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
-        <Text style={[st.heroV, S.bal < 0 && { color: C.danger }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
-        <T muted small>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</T>
-        {guardado > 0 ? <T muted small>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</T> : null}
-      </View>
-
-      <View style={st.tiles}>
-        <View style={st.tile}>
-          <Row style={{ gap: 6 }}><Ionicons name="arrow-down-circle" size={18} color={C.ok} /><Text style={st.tileL}>Entrou no mês</Text></Row>
-          <Text style={[st.tileV, { color: C.ok }]} numberOfLines={1} adjustsFontSizeToFit>{brl(S.inc)}</Text>
+      <View style={wide ? st.overview : undefined}>
+        <View style={[st.hero, wide && { flex: 1.25, justifyContent: 'center', minHeight: 166 }]}>
+          <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
+          <Text style={[st.heroV, S.bal < 0 && { color: C.danger }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
+          <T muted small>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</T>
+          {guardado > 0 ? <T muted small>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</T> : null}
         </View>
-        <View style={st.tile}>
-          <Row style={{ gap: 6 }}><Ionicons name="arrow-up-circle" size={18} color={strong} /><Text style={st.tileL}>Saiu no mês</Text></Row>
-          <Text style={st.tileV} numberOfLines={1} adjustsFontSizeToFit>{brl(saiu)}</Text>
+
+        <View style={[st.tiles, wide && { flex: 1, flexDirection: 'column', marginBottom: 10 }]}>
+          <View style={[st.tile, wide && { flex: 1 }]}>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-down-circle" size={18} color={C.ok} /><Text style={st.tileL}>Entrou no mês</Text></Row>
+            <Text style={[st.tileV, { color: C.ok }]} numberOfLines={1} adjustsFontSizeToFit>{brl(S.inc)}</Text>
+          </View>
+          <View style={[st.tile, wide && { flex: 1 }]}>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-up-circle" size={18} color={strong} /><Text style={st.tileL}>Saiu no mês</Text></Row>
+            <Text style={st.tileV} numberOfLines={1} adjustsFontSizeToFit>{brl(saiu)}</Text>
+          </View>
         </View>
       </View>
 
@@ -406,7 +410,8 @@ function Espera({ strong }: { strong: string }) {
 }
 
 const st = StyleSheet.create({
-  hero: { backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 10, gap: 2 },
+  overview: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
+  hero: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.hair, borderRadius: 20, padding: 20, marginBottom: 10, gap: 3 },
   heroL: { fontFamily: F.body, fontSize: 14, color: C.muted },
   heroV: { fontFamily: F.title, fontSize: 40, color: C.ink, fontVariant: ['tabular-nums'] },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(47,43,39,0.35)' },
@@ -415,7 +420,7 @@ const st = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', backgroundColor: C.bg },
   chipT: { fontFamily: F.body, fontSize: 13, color: C.ink },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
-  tile: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.surface, borderRadius: R.md, padding: 14, gap: 4 },
+  tile: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.surface, borderWidth: 1, borderColor: C.hair, borderRadius: 18, padding: 16, gap: 5 },
   tileL: { fontFamily: F.body, fontSize: 12, color: C.muted },
   tileV: { fontFamily: F.bodySemi, fontSize: 20, color: C.ink, marginTop: 2, fontVariant: ['tabular-nums'] },
   track: { height: 10, backgroundColor: C.sand, borderRadius: 5, marginTop: 4, overflow: 'hidden' },

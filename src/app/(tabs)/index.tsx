@@ -249,15 +249,15 @@ const Link = ({ onPress }: { onPress: () => void }) => (
 );
 
 const st = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
-  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: R.lg, padding: 20, marginBottom: 14 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: C.hair },
+  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: R.lg, padding: 22, marginBottom: 16, borderWidth: 1, borderColor: C.line },
   heroN: { fontFamily: F.title, fontSize: 48, color: C.ink, lineHeight: 52 },
   heroOf: { fontSize: 28, color: C.muted },
   heroL: { fontFamily: F.body, fontSize: 14, color: C.ink },
   line: { borderBottomWidth: 1, borderBottomColor: C.hair, paddingVertical: 8 },
   time: { fontFamily: F.bodyMed, fontSize: 13, color: C.muted, width: 46 },
   two: { flexDirection: 'row', gap: 12, marginBottom: 14 },
-  mini: { backgroundColor: C.surface, borderRadius: R.lg, padding: 16 },
+  mini: { backgroundColor: C.surface, borderColor: C.hair, borderWidth: 1, borderRadius: R.lg, padding: 18 },
   miniL: { fontFamily: F.body, fontSize: 13, color: C.muted },
   miniV: { fontFamily: F.title, fontSize: 28, color: C.ink },
   track: { height: 6, backgroundColor: C.sand, borderRadius: 3, overflow: 'hidden', marginTop: 4 },
@@ -266,7 +266,7 @@ const st = StyleSheet.create({
   cdT: { flex: 1, fontFamily: F.body, fontSize: 16, color: C.ink },
   cdH: { fontFamily: F.title, fontSize: 24 },
   fav: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 14 },
-  favC: { width: '48.5%', borderRadius: R.lg, padding: 14, minHeight: 92, overflow: 'hidden' },
+  favC: { width: '48.5%', borderRadius: R.lg, padding: 16, minHeight: 100, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(80,70,55,0.06)' },
   favN: { fontFamily: F.title, fontSize: 21, color: C.ink },
   favD: { fontFamily: F.body, fontSize: 12, color: C.ink, marginTop: 2, marginRight: 30 },
   toolChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.sand, borderRadius: 999, paddingHorizontal: 12, minHeight: 34 },

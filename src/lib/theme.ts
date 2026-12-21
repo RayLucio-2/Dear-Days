@@ -22,37 +22,37 @@ export const TEMA: Tema = lerTema();
 export const DARK = TEMA === 'escuro' || (TEMA === 'auto' && Appearance.getColorScheme() === 'dark');
 
 const CLARO = {
-  bg: '#FAF7F2',
-  surface: '#FFFFFF',
-  ink: '#2F2B27',
-  muted: '#6B635B',
-  line: '#ECE5DB', // linhas bem suaves
-  hair: '#F1ECE4', // divisórias quase invisíveis
-  sand: '#F4EEE5',
-  faint: '#B3A99F', // ícones e setas discretos
-  accent: '#5C7894',
-  danger: '#A2656A',
-  ok: '#66855F',
-  glass: 'rgba(255,255,255,0.7)', // cartão translúcido sobre cor
-  field: '#FAF6F0', // fundo de campo de texto grande
-  placeholder: '#B8AEA4',
+  bg: '#F7F4EE',
+  surface: '#FFFEFB',
+  ink: '#2D2A25',
+  muted: '#756F65',
+  line: '#E8E2D8',
+  hair: '#F0ECE5',
+  sand: '#EEE8DE',
+  faint: '#AAA196',
+  accent: '#8A7658',
+  danger: '#A96368',
+  ok: '#66806A',
+  glass: 'rgba(255,254,251,0.82)',
+  field: '#F5F1EA',
+  placeholder: '#AAA196',
 };
 
 const ESCURO: typeof CLARO = {
-  bg: '#1B1917',
-  surface: '#262320',
-  ink: '#EEE7DE',
-  muted: '#AFA59A',
-  line: '#3A3531',
-  hair: '#2F2B28',
-  sand: '#2C2825',
-  faint: '#6F675F',
-  accent: '#93AECA',
-  danger: '#D29399',
-  ok: '#97B98F',
-  glass: 'rgba(255,255,255,0.07)',
-  field: '#2B2724',
-  placeholder: '#7C746B',
+  bg: '#1D1B18',
+  surface: '#292621',
+  ink: '#F0EBE2',
+  muted: '#B4AA9D',
+  line: '#403A32',
+  hair: '#342F29',
+  sand: '#332E27',
+  faint: '#81776B',
+  accent: '#C0A77F',
+  danger: '#D69A9D',
+  ok: '#9BB99A',
+  glass: 'rgba(255,255,255,0.06)',
+  field: '#302B25',
+  placeholder: '#81776B',
 };
 
 export const C = DARK ? ESCURO : CLARO;
@@ -83,7 +83,7 @@ export const F = {
   bodySemi: 'IBMPlexSans_600SemiBold',
 };
 
-export const R = { sm: 10, md: 14, lg: 24 };
+export const R = { sm: 10, md: 16, lg: 22 };
 
 /**
  * Tons pastel dos selinhos dos cartões (fundo clarinho + cor do emoji/detalhe).
@@ -103,4 +103,4 @@ export const PASTEL: Record<Tom, { bg: string; fg: string }> = Object.fromEntrie
   Object.entries(PASTEL_CLARO).map(([k, [bg, fg]]) => [k, DARK ? { bg: mix(fg, '#1B1917', 0.72), fg: mix(fg, '#FFFFFF', 0.35) } : { bg, fg }]),
 ) as any;
 /** Sombra bem suave e quente para os cartões flutuarem um pouquinho sobre o fundo. */
-export const SOMBRA = DARK ? {} : { shadowColor: '#8A6A4A', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 1 };
+export const SOMBRA = DARK ? {} : { shadowColor: '#66543D', shadowOpacity: 0.055, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
