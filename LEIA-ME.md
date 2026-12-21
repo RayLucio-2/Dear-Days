@@ -27,13 +27,10 @@ No computador (tela larga) o site mostra o menu na lateral e as páginas em duas
 | Semana | compromissos de cada dia, prioridades, a fazer e humor da semana |
 | Mês | calendário, 3 metas, prioridades e notas |
 | Hábitos | marcar os dias, porcentagem e sequência com folga |
-<<<<<<< HEAD
 | Finanças | entradas, fixas (com dia de vencimento e aviso), variáveis, orçamento por categoria, para onde foi o dinheiro (comparado com o mês passado), parcelas, outras despesas, esperar 24h, caixinhas que acumulam mês a mês, meta de economia e "trazer do mês anterior" |
+| Timer (em Mais) | timer visual de 60 minutos: o disco encolhe até zerar, arraste para escolher o tempo, pausar, +5 min, pausa de 5 min e cor do disco. O mesmo mostrador aparece no Modo foco e nas sessões de estudo e leitura |
 | Estudos | sessões com disciplina e assunto escolhidos na hora, marcar assunto concluído, tempo por disciplina, revisões espaçadas |
 | Leitura | vários livros ao mesmo tempo: escolha o livro ao registrar páginas ou direto no cartão de cada livro |
-=======
-| Finanças | entradas, fixas, variáveis, parcelas, outras despesas, esperar 24h e meta de economia |
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 | Emoções | calendário das emoções e flor do sentir |
 | Gráficos | dinheiro, saldo mês a mês, humor, tarefas, água, hábitos e categorias |
 | Plano do ano | palavra do ano, 10 áreas com nota, meta e passo, metas de cada mês |
@@ -371,7 +368,6 @@ supabase/schema.sql   tabela e regras de segurança
 Uma tabela `docs` com uma linha por página: `d-2026-11-04` (dia), `m-2026-11` (mês),
 `f-2026-11` (finanças), `w-...` (semana), `y-2026` (ano) e `t-...` (hábitos, tarefas fixas,
 parcelas, ajustes e ferramentas). Cada linha guarda um JSON igual ao do planner web.
-<<<<<<< HEAD
 
 ## 7. Ajuda do Gemini (quebrar tarefas e organizar a caixa)
 
@@ -393,5 +389,3 @@ Para ligar:
 Opcional: o segredo `GEMINI_MODEL` troca o modelo (o padrão é `gemini-flash-lite-latest`, o mais barato e rápido). Se o Gemini responder que o modelo não existe, cadastre um que apareça no AI Studio, por exemplo `gemini-flash-latest`.
 
 No plano grátis o Gemini tem limite de pedidos por minuto; se aparecer "pediu uma pausa", espere um minuto. A chave nunca vai para o app: fica só no Supabase.
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66

@@ -5,12 +5,9 @@ import { useStore } from '@/lib/store';
 import { addDays, DIAS, key, today } from '@/lib/dates';
 import { HAB_CORES, monthColor, uid } from '@/lib/planner';
 import {
-<<<<<<< HEAD
   AtivoLeitura, diasSeguidos, garantirIds, hojeISO, Livro, livros, livrosPorMes, melhorSequencia, ontemSemLeitura, paginasAcumuladas, paginasEm, paginasPeriodo, paginasPorSemana, planoLeitura, previsao, paginasDoLivroHoje, registrarPaginas, statusDe,
-=======
-  AtivoLeitura, diasSeguidos, garantirIds, hojeISO, Livro, livros, livrosPorMes, melhorSequencia, ontemSemLeitura, paginasAcumuladas, paginasEm, paginasPeriodo, paginasPorSemana, planoLeitura, previsao, salvarLeitura, statusDe,
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 } from '@/lib/leitura';
+import { Mostrador } from '@/components/Mostrador';
 import { Anel, Colunas, Evolucao } from '@/components/progresso';
 import { success } from '@/lib/actions';
 import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
@@ -100,22 +97,11 @@ export default function Leitura() {
 
             {!ativo ? (
               <>
-<<<<<<< HEAD
                 {lendo.length ? (
                   <>
                     <Text style={[st.lab, { marginTop: 14 }]}>{lendo.length > 1 ? 'Qual livro?' : 'Livro'}</Text>
                     <EscolherLivro lendo={lendo} sel={atual?.id} onSel={setLivroSel} forte={forte} />
                   </>
-=======
-                {lendo.length > 1 ? (
-                  <View style={st.chips}>
-                    {lendo.map((b) => (
-                      <Pressable key={b.id} onPress={() => setLivroSel(b.id)} style={[st.chip, atual?.id === b.id && { backgroundColor: forte, borderColor: forte }]}>
-                        <Text style={[st.chipT, atual?.id === b.id && { color: '#fff' }]} numberOfLines={1}>{b.t}</Text>
-                      </Pressable>
-                    ))}
-                  </View>
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
                 ) : null}
                 <Row style={{ gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   <Pressable onPress={() => comecar(2)} accessibilityRole="button" style={[st.acao, { backgroundColor: forte }]}>
@@ -131,25 +117,12 @@ export default function Leitura() {
                 </Row>
                 {manual ? (
                   <View style={{ gap: 8, marginTop: 10 }}>
-<<<<<<< HEAD
                     {atual ? <T small>Registrando em <Text style={{ fontFamily: F.bodySemi }}>{atual.t}</Text>{lendo.length > 1 ? '. Toque em outro livro acima para trocar.' : ''}</T> : null}
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
                     <Row style={{ gap: 8 }}>
                       <TextInput value={pg} onChangeText={(v) => setPg(v.replace(/\D/g, ''))} keyboardType="number-pad" placeholderTextColor={C.placeholder}
                         placeholder={atual?.pt ? `Parei na página... (estava na ${atual.pa || 0})` : 'Quantas páginas leu?'} style={st.inp} accessibilityLabel="Páginas" />
                       <Btn title="Salvar" color={forte} disabled={!parseInt(pg, 10)} onPress={() => {
-<<<<<<< HEAD
                         registrarPaginas(atual, parseInt(pg, 10));
-=======
-                        const n = parseInt(pg, 10);
-                        const i = idxDe(atual?.id);
-                        if (atual && atual.pt && i >= 0) {
-                          const lidas = Math.max(0, n - (Number(atual.pa) || 0));
-                          salvarLeitura(atual.id, lidas);
-                          set('t-lei', `l.${i}.pa`, Math.min(n, Number(atual.pt)));
-                        } else salvarLeitura(atual?.id, n);
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
                         setPg(''); setManual(false); success();
                       }} />
                     </Row>
@@ -265,16 +238,11 @@ function LivroCard({ b, idx, docs }: { b: Livro; idx: number; docs: any }) {
   const [, vazia, forte] = COR;
   const [fim, setFim] = useState(false);
   const [notas, setNotas] = useState(false);
-<<<<<<< HEAD
   const [reg, setReg] = useState(false);
   const [pg, setPg] = useState('');
   const pt = Number(b.pt) || 0, pa = Number(b.pa) || 0;
   const prev = previsao(docs, b);
   const hojeLivro = paginasDoLivroHoje(docs, b.id);
-=======
-  const pt = Number(b.pt) || 0, pa = Number(b.pa) || 0;
-  const prev = previsao(docs, b);
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   return (
     <View style={st.livro}>
       <Row style={{ gap: 10, alignItems: 'flex-start' }}>
@@ -288,11 +256,7 @@ function LivroCard({ b, idx, docs }: { b: Livro; idx: number; docs: any }) {
       {pt ? (
         <>
           <View style={[st.barra, { backgroundColor: vazia, marginTop: 12 }]}><View style={[st.barraIn, { width: `${Math.min(1, pa / pt) * 100}%`, backgroundColor: forte }]} /></View>
-<<<<<<< HEAD
           <T muted small style={{ marginTop: 4 }}>Página {pa} de {pt} · {Math.round((pa / pt) * 100)}%{hojeLivro ? ` · ${hojeLivro} hoje` : ''}{prev ? ` · no seu ritmo, termina por volta de ${br(prev)}` : ''}</T>
-=======
-          <T muted small style={{ marginTop: 4 }}>Página {pa} de {pt} · {Math.round((pa / pt) * 100)}%{prev ? ` · no seu ritmo, termina por volta de ${br(prev)}` : ''}</T>
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
         </>
       ) : (
         <Row style={{ gap: 8, marginTop: 10 }}>
@@ -300,7 +264,6 @@ function LivroCard({ b, idx, docs }: { b: Livro; idx: number; docs: any }) {
           <View style={{ width: 90 }}><Field doc="t-lei" path={`l.${idx}.pt`} placeholder="ex.: 320" /></View>
         </Row>
       )}
-<<<<<<< HEAD
       {reg ? (
         <Row style={{ gap: 8, marginTop: 10 }}>
           <TextInput value={pg} onChangeText={(v) => setPg(v.replace(/\D/g, ''))} keyboardType="number-pad" autoFocus placeholderTextColor={C.placeholder}
@@ -311,8 +274,6 @@ function LivroCard({ b, idx, docs }: { b: Livro; idx: number; docs: any }) {
       ) : (
         <Btn kind="soft" title="Registrar páginas" icon="add" color={forte} onPress={() => setReg(true)} style={{ alignSelf: 'flex-start', marginTop: 10, minHeight: 36 }} />
       )}
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       {notas ? (
         <View style={{ marginTop: 10, gap: 4 }}>
           <T muted small>Trechos e ideias que você quer guardar</T>
@@ -348,22 +309,12 @@ function SessaoLeitura({ ativo, livro, idx, premio }: { ativo: AtivoLeitura; liv
   const ms = agora - new Date(ativo.ini).getTime();
   const pc = Math.min(1, ms / (ativo.alvo * 60000));
   const temPt = !!livro?.pt;
-<<<<<<< HEAD
   const lendo = livros(useStore.getState().docs).filter((b) => statusDe(b) === 'lendo');
   /** Trocar de livro no meio da sessão: a página inicial passa a ser a do novo livro. */
   const trocar = (id?: string) => { const b = lendo.find((x) => x.id === id); if (b) set('t-leit', 'ativo', { ...ativo, b: b.id, pa0: Number(b.pa) || 0 }); };
 
   function terminar() {
     registrarPaginas(livro, parseInt(pg, 10) || 0, ms / 60000, temPt ? ativo.pa0 || 0 : undefined);
-=======
-
-  function terminar() {
-    const n = parseInt(pg, 10) || 0;
-    if (livro && temPt && idx >= 0) {
-      salvarLeitura(livro.id, Math.max(0, n - (ativo.pa0 || 0)), ms / 60000);
-      if (n) set('t-lei', `l.${idx}.pa`, Math.min(n, Number(livro.pt)));
-    } else salvarLeitura(livro?.id, n, ms / 60000);
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     set('t-leit', 'ativo', null);
     success();
   }
@@ -371,18 +322,21 @@ function SessaoLeitura({ ativo, livro, idx, premio }: { ativo: AtivoLeitura; liv
     <View style={[st.card, { backgroundColor: fundo }]}>
       <Text style={st.eyebrow}>Lendo agora</Text>
       <Text style={st.sessT}>{livro?.t || 'Leitura'}</Text>
-      <Text style={st.timer}>{mmss(ms)}</Text>
+      <Row style={{ gap: 16, marginTop: 6 }}>
+        <Mostrador size={128} cor={forte} minutos={Math.max(0, ativo.alvo * 60000 - ms) / 60000} numeros={false} />
+        <View style={{ flex: 1 }}>
+          <Text style={st.timer}>{mmss(ms)}</Text>
+          <T muted small>{pc >= 1 ? 'meta cumprida' : `faltam ${mmss(ativo.alvo * 60000 - ms)}`}</T>
+        </View>
+      </Row>
       <View style={[st.barra, { backgroundColor: vazia }]}><View style={[st.barraIn, { width: `${pc * 100}%`, backgroundColor: forte }]} /></View>
       <T style={{ marginTop: 8 }}>{pc >= 1 ? (ativo.alvo <= 2 ? 'Os 2 minutos já contaram! Quer ler mais um pouco?' : 'Tempo cumprido. Pode parar aqui ou seguir.') : ativo.alvo <= 2 ? 'Só 2 minutos. Depois você decide.' : `Meta: ${ativo.alvo} minutos.`}</T>
-<<<<<<< HEAD
       {lendo.length > 1 ? (
         <View style={{ marginTop: 10 }}>
           <Text style={st.lab}>Qual livro?</Text>
           <EscolherLivro lendo={lendo} sel={livro?.id} onSel={trocar} forte={forte} />
         </View>
       ) : null}
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       {fim ? (
         <View style={{ gap: 8, marginTop: 12 }}>
           <TextInput value={pg} onChangeText={(v) => setPg(v.replace(/\D/g, ''))} keyboardType="number-pad" autoFocus placeholderTextColor={C.placeholder}
@@ -403,7 +357,6 @@ function SessaoLeitura({ ativo, livro, idx, premio }: { ativo: AtivoLeitura; liv
   );
 }
 
-<<<<<<< HEAD
 /** Livros que você está lendo, para escolher onde entram as páginas. */
 function EscolherLivro({ lendo, sel, onSel, forte }: { lendo: Livro[]; sel?: string; onSel: (id?: string) => void; forte: string }) {
   return (
@@ -422,8 +375,6 @@ function EscolherLivro({ lendo, sel, onSel, forte }: { lendo: Livro[]; sel?: str
   );
 }
 
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 function PlanoLeitura({ onFechar }: { onFechar: () => void }) {
   const { set } = useStore.getState();
   const plano = useStore((s) => s.docs['t-leit']?.plano) || {};

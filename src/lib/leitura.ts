@@ -57,7 +57,6 @@ export function salvarLeitura(b: string | undefined, pg: number, min?: number) {
   const { push } = useStore.getState();
   push('d-' + key(today()), 'lei', { b, pg: Math.max(0, Math.round(pg)), min: min ? Math.max(1, Math.round(min)) : undefined });
 }
-<<<<<<< HEAD
 /**
  * Registra a leitura de um livro. Se o livro tem total de páginas, n é a página em que parou
  * (as páginas lidas são a diferença); se não tem, n é quantas páginas leu.
@@ -77,8 +76,6 @@ export function registrarPaginas(b: Livro | undefined, n: number, min?: number, 
 }
 /** Páginas lidas de um livro hoje. */
 export const paginasDoLivroHoje = (docs: Docs, id?: string) => sessoesLeitura(docs, today()).filter((s) => s.b === id).reduce((a, s) => a + (Number(s.pg) || 0), 0);
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 export const hojeISO = () => key(today());
 
 /* ---------------- Progresso da leitura ---------------- */

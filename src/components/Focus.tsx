@@ -6,11 +6,7 @@ import { useTimer } from '@/lib/timer';
 import { moveTask, success, tomorrowOf } from '@/lib/actions';
 import { key, today } from '@/lib/dates';
 import { CATS, dayQueue, ENERGIA, QItem } from '@/lib/planner';
-<<<<<<< HEAD
 import { SubList, subCount, toggleRuleSub } from './TaskItem';
-=======
-import { SubList, subCount } from './TaskItem';
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 import { TimerDisc } from './TimerDisc';
 import { Btn, Row, T } from './ui';
 import { C, F, R } from '@/lib/theme';
@@ -120,7 +116,6 @@ export function Focus({ d, strong, soft, onExit }: { d: Date; strong: string; so
             </View>
           ) : null}
 
-<<<<<<< HEAD
           {cur.kind === 'rule' && cur.r.first ? (
             <View style={[st.first, { borderColor: strong }]}>
               <Text style={[st.firstL, { color: strong }]}>Primeiro passo</Text>
@@ -133,8 +128,6 @@ export function Focus({ d, strong, soft, onExit }: { d: Date; strong: string; so
             </View>
           ) : null}
 
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
           {cur.kind === 'task' && subCount(cur.task).total ? (
             <View style={{ marginBottom: 6 }}>
               <T muted small style={{ marginBottom: 4 }}>{subCount(cur.task).done} de {subCount(cur.task).total} passos</T>

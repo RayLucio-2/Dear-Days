@@ -10,11 +10,7 @@ import { CATSTRONG, MOODC, MOODN, Task, dayInfo, finSums, habits, monthColor, ru
 import { Card, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
 import { Face } from '@/components/art';
 import { C, F, R, soft } from '@/lib/theme';
-<<<<<<< HEAD
 import { DEF_FAV, DEF_HOME, FAV_VIEWS, hrefOf, listOf, REPETE_DIA } from '@/lib/prefs';
-=======
-import { DEF_FAV, DEF_HOME, FAV_VIEWS, hrefOf, listOf } from '@/lib/prefs';
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 import { TOOLS } from '@/lib/tools';
 import { useAcesso } from '@/lib/assinatura';
 import { tap } from '@/lib/actions';
@@ -226,11 +222,7 @@ export default function Inicio() {
       </Card>
     ),
   };
-<<<<<<< HEAD
   const order = listOf(docs['t-cfg'], 'home', DEF_HOME).filter((k) => B[k] && !(jogo && REPETE_DIA.includes(k)));
-=======
-  const order = listOf(docs['t-cfg'], 'home', DEF_HOME).filter((k) => B[k]);
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
   return (
     <Screen>
@@ -246,11 +238,7 @@ export default function Inicio() {
 
       <AvisoAssinatura />
       {jogo ? <Jogo strong={strong} soft={soft} /> : null}
-<<<<<<< HEAD
       {jogo ? null : <Acoes strong={strong} soft={soft} />}
-=======
-      <Acoes strong={strong} soft={soft} />
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       {order.map((k) => <View key={k}>{B[k]()}</View>)}
     </Screen>
   );

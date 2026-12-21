@@ -82,10 +82,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-<<<<<<< HEAD
         tabBarHideOnKeyboard: true,
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
         tabBarActiveTintColor: C.ink,
         tabBarInactiveTintColor: C.faint,
         ...(wide
@@ -114,6 +111,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="ferramenta" options={{ title: 'Ferramenta', ...HIDE }} />
       <Tabs.Screen name="personalizar" options={{ title: 'Personalizar', ...HIDE }} />
       <Tabs.Screen name="estudo" options={{ title: 'Estudo', ...HIDE }} />
+      <Tabs.Screen name="timer" options={{ title: 'Timer', ...HIDE }} />
     </Tabs>
     <QuickCapture />
     </View>

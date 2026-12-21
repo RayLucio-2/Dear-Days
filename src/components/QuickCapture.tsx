@@ -5,7 +5,7 @@ import { router, usePathname } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { capture, success } from '@/lib/actions';
 import { useStore } from '@/lib/store';
-import { useTimer } from '@/lib/timer';
+import { restante, useTimer } from '@/lib/timer';
 import { DIASL, key, today } from '@/lib/dates';
 import { entender, Entendido } from '@/lib/fala';
 import { addEntrada, addGasto } from '@/lib/fin';
@@ -107,12 +107,12 @@ function TimerPill({ bottom, left: leftPx }: { bottom: number; left: number }) {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [run]);
-  if (!run || path === '/dia') return null; // no Dia o disco já aparece
-  const left = Math.max(0, Math.ceil((run.dur - (now - run.startAt)) / 1000));
+  if (!run || path === '/dia' || path === '/timer') return null; // no Dia e no Timer o disco já aparece
+  const left = Math.max(0, Math.ceil(restante(run, now) / 1000));
   return (
-    <Pressable onPress={() => { useStore.getState().setCur(run.day); router.navigate('/dia'); }} accessibilityRole="button"
+    <Pressable onPress={() => { if (run.livre) { router.navigate('/timer'); return; } useStore.getState().setCur(run.day); router.navigate('/dia'); }} accessibilityRole="button"
       accessibilityLabel={`Cronômetro: ${run.label}`} style={[st.pill, { bottom: bottom + 10, left: leftPx }]}>
-      <Ionicons name="hourglass-outline" size={15} color={C.ink} />
+      <Ionicons name={run.pausedAt ? 'pause' : 'hourglass-outline'} size={15} color={C.ink} />
       <Text style={st.pillT} numberOfLines={1}>{left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'pronto'} · {run.label}</Text>
     </Pressable>
   );

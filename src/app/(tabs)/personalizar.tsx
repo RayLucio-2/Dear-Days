@@ -6,11 +6,7 @@ import { today } from '@/lib/dates';
 import { COR, monthColor } from '@/lib/planner';
 import { useWide } from '@/lib/layout';
 import {
-<<<<<<< HEAD
   CUSTOM_SWATCHES, DEF_FAV, DEF_HOME, REPETE_DIA, DEF_TABS, FAV_VIEWS, HOME_BLOCKS, isHex, listOf, MAX_FAV, MOBILE_TABS, START_OPTS, TAB_VIEWS, THEMES,
-=======
-  CUSTOM_SWATCHES, DEF_FAV, DEF_HOME, DEF_TABS, FAV_VIEWS, HOME_BLOCKS, isHex, listOf, MAX_FAV, MOBILE_TABS, START_OPTS, TAB_VIEWS, THEMES,
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 } from '@/lib/prefs';
 import { Btn, Card, H1, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R, setTema, Tema, TEMA } from '@/lib/theme';
@@ -114,13 +110,8 @@ export default function Personalizar() {
         </Card>
 
         <Card title="Tela de Início" style={half}>
-<<<<<<< HEAD
           <T muted small style={{ marginBottom: 10 }}>{jogoOn ? 'O que aparece no Início, abaixo do jogo. Tarefas, hábitos, estudos e leitura ficam no Dia para não repetir.' : 'O que aparece no Início, na ordem que você quiser.'}</T>
           <OrderList k="home" def={DEF_HOME} options={jogoOn ? HOME_BLOCKS.filter(([k]) => !REPETE_DIA.includes(k)) : HOME_BLOCKS} color={strong} />
-=======
-          <T muted small style={{ marginBottom: 10 }}>O que aparece no Início, na ordem que você quiser.</T>
-          <OrderList k="home" def={DEF_HOME} options={HOME_BLOCKS} color={strong} />
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
         </Card>
 
         <Card title="Atalhos do Início" style={half}>

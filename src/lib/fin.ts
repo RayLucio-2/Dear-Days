@@ -1,14 +1,8 @@
 /** Atalhos de finanças: lançar gasto e entrada com um toque e listar o que falta pagar. */
 import { useStore } from './store';
-<<<<<<< HEAD
 import { addMonths, daysInMonth, key, mkey, today } from './dates';
 import { num, toBR } from './money';
 import { Docs, finSums, FIXAS, parcOf, parcTotal, oxList, uid, VARIA } from './planner';
-=======
-import { key, mkey } from './dates';
-import { num, toBR } from './money';
-import { Docs, FIXAS, parcOf, oxList, VARIA } from './planner';
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 /** Soma o gasto na categoria do mês (o resumo continua igual) e guarda no histórico (gl). */
 export function addGasto(dia: Date, valor: number, cat: number, desc: string) {
@@ -36,12 +30,8 @@ export function addEntrada(dia: Date, valor: number, desc: string) {
   push(id, 'gl', { d: key(dia), t: desc.trim() || 'Entrada', v: toBR(valor), tipo: 'entrada' });
 }
 
-<<<<<<< HEAD
 /** dia = dia do vencimento no mês (só nas contas fixas e outras despesas com data). */
 export type Pendente = { k: string; t: string; sub: string; v: number; doc: string; path: string; dia?: number };
-=======
-export type Pendente = { k: string; t: string; sub: string; v: number; doc: string; path: string };
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 /** Contas do mês ainda não marcadas como pagas: fixas, parcelas e outras despesas. */
 export function pendentes(docs: Docs, d: Date): Pendente[] {
@@ -50,27 +40,17 @@ export function pendentes(docs: Docs, d: Date): Pendente[] {
   const out: Pendente[] = [];
   FIXAS.forEach((n, i) => {
     const v = num(f.fix?.[i]?.v);
-<<<<<<< HEAD
     const dia = parseInt(f.fix?.[i]?.dia, 10) || undefined;
     if (v && !f.fix?.[i]?.ok) out.push({ k: 'fix' + i, t: n, sub: dia ? `vence dia ${dia}` : 'conta fixa', v, doc: id, path: `fix.${i}.ok`, dia });
-=======
-    if (v && !f.fix?.[i]?.ok) out.push({ k: 'fix' + i, t: n, sub: 'conta fixa', v, doc: id, path: `fix.${i}.ok` });
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   });
   parcOf(docs, d).forEach((x) => {
     if (!f.pp?.[x.id]) out.push({ k: 'pc' + x.id, t: x.d || 'Parcela', sub: `parcela ${x.k} de ${x.n}`, v: num(x.v), doc: id, path: `pp.${x.id}` });
   });
   oxList(docs, d).forEach((x, i) => {
-<<<<<<< HEAD
     if (x && num(x.v) && !x.ok) out.push({ k: 'ox' + i, t: x.t || 'Despesa', sub: x.d ? `dia ${String(x.d).slice(8, 10)}/${String(x.d).slice(5, 7)}` : 'outra despesa', v: num(x.v), doc: id, path: `ox.${i}.ok`, dia: x.d && String(x.d).slice(0, 7) === mkey(d) ? Number(String(x.d).slice(8, 10)) : undefined });
   });
   // as que vencem primeiro vêm antes; sem data ficam no fim
   return out.sort((a, b) => (a.dia ?? 99) - (b.dia ?? 99));
-=======
-    if (x && num(x.v) && !x.ok) out.push({ k: 'ox' + i, t: x.t || 'Despesa', sub: x.d ? `dia ${String(x.d).slice(8, 10)}/${String(x.d).slice(5, 7)}` : 'outra despesa', v: num(x.v), doc: id, path: `ox.${i}.ok` });
-  });
-  return out;
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 }
 
 /** Histórico de lançamentos rápidos do mês (mais novo primeiro). */
@@ -78,7 +58,6 @@ export function historico(docs: Docs, d: Date) {
   const l = docs['f-' + mkey(d)]?.gl;
   return (Array.isArray(l) ? l : []).filter(Boolean).slice().reverse() as { d: string; t: string; v: string; c?: number; tipo: 'gasto' | 'entrada' }[];
 }
-<<<<<<< HEAD
 
 /** Apaga um lançamento rápido (índice na lista original gl) e tira o valor do resumo do mês. */
 export function removerLancamento(d: Date, i: number) {
@@ -212,5 +191,3 @@ export function mesesParaMeta(c: Caixinha) {
   if (ritmo <= 0) return null;
   return Math.ceil((meta - saldo) / ritmo);
 }
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66

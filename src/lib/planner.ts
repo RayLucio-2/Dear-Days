@@ -84,11 +84,7 @@ export type Task = {
 };
 export const ENERGIA = ['baixa', 'média', 'alta'];
 export const ENERGIA_ICON = ['battery-dead-outline', 'battery-half-outline', 'battery-full-outline'];
-<<<<<<< HEAD
 export type Rule = { id: string; t: string; time?: string; end?: string; desc?: string; cat?: number; days: number[]; from?: string; sub?: { t: string }[]; first?: string; est?: number };
-=======
-export type Rule = { id: string; t: string; time?: string; end?: string; desc?: string; cat?: number; days: number[]; from?: string };
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
 export const rules = (docs: Docs): Rule[] => {
   const r = docs['t-rot']?.r;

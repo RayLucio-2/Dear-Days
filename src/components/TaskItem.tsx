@@ -1,5 +1,4 @@
 import { useState } from 'react';
-<<<<<<< HEAD
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore } from '@/lib/store';
@@ -7,14 +6,6 @@ import { CATN, CATS, CATSTRONG, ENERGIA, ENERGIA_ICON, Rule, Sub, Task } from '@
 import { moveTask, success, tap, tomorrowOf } from '@/lib/actions';
 import { openGcal } from '@/lib/gcal';
 import { Quebra, quebrarTarefa } from '@/lib/ia';
-=======
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useStore } from '@/lib/store';
-import { CATN, CATS, CATSTRONG, ENERGIA, ENERGIA_ICON, Sub, Task } from '@/lib/planner';
-import { moveTask, success, tap, tomorrowOf } from '@/lib/actions';
-import { openGcal } from '@/lib/gcal';
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 import { Check, DocCheck, Field, IconBtn, Row, T } from './ui';
 import { C, F, R } from '@/lib/theme';
 
@@ -36,22 +27,14 @@ export function subCount(t: Task) {
 }
 
 /** Lista de subtarefas para marcar (usada na lista e no modo foco). */
-<<<<<<< HEAD
 export function SubList({ id, i, t, color, big, onToggle }: { id: string; i: number; t: Task; color: string; big?: boolean; onToggle?: (j: number) => void }) {
-=======
-export function SubList({ id, i, t, color, big }: { id: string; i: number; t: Task; color: string; big?: boolean }) {
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   const subs = (Array.isArray(t.sub) ? t.sub : []).map((x, j) => ({ ...x, j })).filter((x) => String(x.t || '').trim());
   if (!subs.length) return null;
   const next = subs.find((x) => !x.ok)?.j;
   return (
     <View style={{ gap: big ? 10 : 4, marginTop: big ? 4 : 2 }}>
       {subs.map((x) => (
-<<<<<<< HEAD
         <Pressable key={x.j} onPress={() => (onToggle ? onToggle(x.j) : toggleSub(id, i, x.j))} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.ok }}
-=======
-        <Pressable key={x.j} onPress={() => toggleSub(id, i, x.j)} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.ok }}
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
           style={[st.sub, big && st.subBig, big && x.j === next && { borderColor: color, backgroundColor: C.surface }]}>
           <Ionicons name={x.ok ? 'checkbox' : 'square-outline'} size={big ? 22 : 18} color={x.ok ? color : C.muted} />
           <Text style={[st.subT, big && { fontSize: 16 }, x.ok && st.done]}>{x.t}</Text>
@@ -73,10 +56,7 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
   const est = Number(t.est || 0), real = Number(t.real || 0);
   const en = t.en == null ? null : Number(t.en);
   const day = id.slice(2);
-<<<<<<< HEAD
   const [ia, setIa] = useState<{ carregando?: boolean; r?: Quebra; erro?: string } | null>(null);
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
   function addSub() {
     const v = novo.trim();
@@ -85,7 +65,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
     if (t.ok) set(id, `tl.${i}.ok`, false);
     setNovo('');
   }
-<<<<<<< HEAD
   async function pedirQuebra() {
     if (!String(t.t || '').trim()) { setOpen(true); setIa({ erro: 'Escreva o nome da tarefa primeiro.' }); return; }
     setOpen(true);
@@ -102,8 +81,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
     success();
     setIa(null);
   }
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 
   return (
     <View style={[st.wrap, { borderLeftColor: CATSTRONG[cat] }, t.ok && { opacity: 0.75 }]}>
@@ -126,7 +103,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
       </Row>
 
       {!open ? (
-<<<<<<< HEAD
         <View style={{ paddingLeft: 32 }}>
           <SubList id={id} i={i} t={t} color={strong} />
           {!t.ok && !sc.total && String(t.t || '').trim() ? (
@@ -135,9 +111,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
             </Pressable>
           ) : null}
         </View>
-=======
-        <View style={{ paddingLeft: 32 }}><SubList id={id} i={i} t={t} color={strong} /></View>
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
       ) : (
         <View style={st.edit}>
           <Row>
@@ -180,7 +153,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
             ))}
           </Row>
 
-<<<<<<< HEAD
           <Row style={{ justifyContent: 'space-between', marginTop: 6 }}>
             <Text style={[st.label, { marginTop: 0 }]}>Subtarefas</Text>
             <Pressable onPress={pedirQuebra} disabled={!!ia?.carregando} style={st.action} accessibilityRole="button" accessibilityLabel="Quebrar a tarefa em passos com o Gemini">
@@ -211,9 +183,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
               ) : null}
             </View>
           ) : null}
-=======
-          <Text style={st.label}>Subtarefas</Text>
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
           {(Array.isArray(t.sub) ? t.sub : []).map((x, j) => (
             <Row key={j}>
               <Check on={!!x?.ok} onPress={() => toggleSub(id, i, j)} color={strong} label="Subtarefa feita" />
@@ -245,7 +214,6 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
   );
 }
 
-<<<<<<< HEAD
 const DIAS_CURTOS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 /** Marca uma parte de uma tarefa fixa só neste dia. Quando todas ficam feitas, a tarefa fixa do dia também fica. */
@@ -381,9 +349,6 @@ export function RuleItem({ id, r, ok, strong }: { id: string; r: Rule; ok: boole
 
 const st = StyleSheet.create({
   dia: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
-=======
-const st = StyleSheet.create({
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   wrap: { borderLeftWidth: 3, paddingLeft: 10, paddingBottom: 6, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: C.hair },
   title: { borderBottomWidth: 0, fontFamily: F.bodyMed, fontSize: 15 },
   done: { textDecorationLine: 'line-through', color: C.muted },
@@ -404,9 +369,6 @@ const st = StyleSheet.create({
   optT: { fontFamily: F.bodyMed, fontSize: 13, color: C.ink },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
   actionT: { fontFamily: F.bodyMed, fontSize: 13 },
-<<<<<<< HEAD
   ia: { borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 12, gap: 4, backgroundColor: C.surface },
   iaFrase: { fontFamily: F.body, fontSize: 13, color: C.muted, fontStyle: 'italic', marginBottom: 2 },
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
 });

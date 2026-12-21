@@ -5,14 +5,10 @@ import { useStore } from '@/lib/store';
 import { addDays, DIAS, key, today } from '@/lib/dates';
 import { HAB_CORES, monthColor, uid } from '@/lib/planner';
 import {
-<<<<<<< HEAD
   Ativo, Escolha, estudouEm, Materia, MateriaPlus, materias, progresso, minutosSemana, ontemSemEstudo, quandoBR, revisoes, revisoesHoje, salvarSessao, sessoesDia, SUGESTOES_MAT,
 } from '@/lib/estudos';
 import { EscolherAssunto } from '@/components/EscolherAssunto';
-=======
-  Ativo, estudouEm, Materia, MateriaPlus, materias, progresso, minutosSemana, ontemSemEstudo, quandoBR, revisoes, revisoesHoje, salvarSessao, sessoesDia, SUGESTOES_MAT,
-} from '@/lib/estudos';
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
+import { Mostrador } from '@/components/Mostrador';
 import { success } from '@/lib/actions';
 import { router } from 'expo-router';
 import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
@@ -119,13 +115,10 @@ function SessaoAtiva({ ativo, mat }: { ativo: Ativo; mat?: Materia }) {
   const [fim, setFim] = useState(false);
   const [o, setO] = useState('');
   const [agendar, setAgendar] = useState(true);
-<<<<<<< HEAD
   const [concluir, setConcluir] = useState(false);
   const esc: Escolha = { d: ativo.d, tp: ativo.tp, concluir };
   /** A escolha fica guardada na sessão, para não se perder se você sair da tela. */
   const escolher = (e: Escolha) => { set('t-est', 'ativo', { ...ativo, d: e.d, tp: e.tp }); setConcluir(!!e.concluir); };
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   useEffect(() => { const t = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(t); }, []);
   const ms = agora - new Date(ativo.ini).getTime();
   const alvoMs = ativo.alvo * 60000;
@@ -134,11 +127,7 @@ function SessaoAtiva({ ativo, mat }: { ativo: Ativo; mat?: Materia }) {
   const pc = Math.min(1, ms / alvoMs);
 
   function terminar() {
-<<<<<<< HEAD
     salvarSessao(ativo.m, ms / 60000, o, agendar, today(), esc);
-=======
-    salvarSessao(ativo.m, ms / 60000, o, agendar);
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
     set('t-est', 'ativo', null);
     success();
   }
@@ -146,21 +135,21 @@ function SessaoAtiva({ ativo, mat }: { ativo: Ativo; mat?: Materia }) {
     <View style={[st.sessao, { backgroundColor: fundo }]}>
       <Text style={st.eyebrow}>Estudando agora</Text>
       <Text style={st.sessaoN}>{mat?.n || 'Estudo'}</Text>
-      <Text style={st.timer}>{mmss(ms)}</Text>
+      <Row style={{ gap: 16, marginTop: 6 }}>
+        <Mostrador size={128} cor={forte} minutos={Math.max(0, alvoMs - ms) / 60000} numeros={false} />
+        <View style={{ flex: 1 }}>
+          <Text style={st.timer}>{mmss(ms)}</Text>
+          <T muted small>{passou ? `${mmss(ms - alvoMs)} além da meta` : `faltam ${mmss(alvoMs - ms)}`}</T>
+        </View>
+      </Row>
       <View style={[st.barra, { backgroundColor: vazia }]}><View style={[st.barraIn, { width: `${pc * 100}%`, backgroundColor: forte }]} /></View>
       <T style={{ marginTop: 8, lineHeight: 20 }}>
         {passou ? (ativo.alvo <= 2 ? 'Pronto, os 2 minutos já contaram! Quer continuar mais um pouco?' : 'Tempo cumprido! Pode parar aqui ou seguir no embalo.') : ativo.alvo <= 2 ? `Só ${ativo.alvo} minutos. Depois você decide.` : `Meta: ${ativo.alvo} minutos.`}
       </T>
-<<<<<<< HEAD
       {mat ? <View style={{ marginTop: 10 }}><EscolherAssunto m={mat as MateriaPlus} valor={esc} onChange={escolher} forte={forte} comConcluir={fim} /></View> : null}
       {fim ? (
         <View style={{ gap: 8, marginTop: 12 }}>
           <TextInput value={o} onChangeText={setO} placeholder={ativo.d ? 'Anotação (opcional, ex.: parei na página 40)' : 'O que você estudou? (ex.: verbos irregulares)'} placeholderTextColor={C.placeholder} style={st.inp} accessibilityLabel="O que estudou" />
-=======
-      {fim ? (
-        <View style={{ gap: 8, marginTop: 12 }}>
-          <TextInput value={o} onChangeText={setO} placeholder="O que você estudou? (ex.: verbos irregulares)" placeholderTextColor={C.placeholder} style={st.inp} accessibilityLabel="O que estudou" autoFocus />
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
           <Row style={{ gap: 10 }}>
             <Switch value={agendar} onValueChange={setAgendar} trackColor={{ true: forte }} accessibilityLabel="Agendar revisões" />
             <T style={{ flex: 1, lineHeight: 19 }}>Lembrar de revisar amanhã, em 7 e em 30 dias</T>
@@ -193,10 +182,7 @@ function MateriaCard({ m, docs, aberto, onPlano, ocupado, onComecar, manual, onM
   const hoje = estudouEm(docs, t, m.id);
   const [min, setMin] = useState('');
   const [o, setO] = useState('');
-<<<<<<< HEAD
   const [esc, setEsc] = useState<Escolha>({});
-=======
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
   const plano = [m.quando, m.onde ? `em ${m.onde}` : '', m.depoisT ? `depois de ${m.depoisT.toLowerCase()}` : ''].filter(Boolean).join(' · ');
 
   return (
@@ -245,7 +231,6 @@ function MateriaCard({ m, docs, aberto, onPlano, ocupado, onComecar, manual, onM
           ) : null}
           {manual ? (
             <View style={{ gap: 8, marginTop: 10 }}>
-<<<<<<< HEAD
               <EscolherAssunto m={m as MateriaPlus} valor={esc} onChange={setEsc} forte={forte} />
               <Row style={{ gap: 8 }}>
                 <TextInput value={min} onChangeText={(v) => setMin(v.replace(/\D/g, ''))} placeholder="min" keyboardType="number-pad" placeholderTextColor={C.placeholder} style={[st.inp, { width: 72, flex: 0, textAlign: 'center' }]} accessibilityLabel="Minutos" />
@@ -260,14 +245,6 @@ function MateriaCard({ m, docs, aberto, onPlano, ocupado, onComecar, manual, onM
               </Row>
               <Btn title="Salvar" icon="checkmark" color={forte} disabled={!parseInt(min, 10)} style={{ alignSelf: 'flex-start' }}
                 onPress={() => { salvarSessao(m.id, parseInt(min, 10), o, true, today(), esc); setMin(''); setO(''); setEsc({}); onManual(); success(); }} />
-=======
-              <Row style={{ gap: 8 }}>
-                <TextInput value={min} onChangeText={(v) => setMin(v.replace(/\D/g, ''))} placeholder="min" keyboardType="number-pad" placeholderTextColor={C.placeholder} style={[st.inp, { width: 72, flex: 0, textAlign: 'center' }]} accessibilityLabel="Minutos" />
-                <TextInput value={o} onChangeText={setO} placeholder="O que estudou? (para revisar depois)" placeholderTextColor={C.placeholder} style={st.inp} accessibilityLabel="O que estudou" />
-              </Row>
-              <Btn title="Salvar" icon="checkmark" color={forte} disabled={!parseInt(min, 10)} style={{ alignSelf: 'flex-start' }}
-                onPress={() => { salvarSessao(m.id, parseInt(min, 10), o, true); setMin(''); setO(''); onManual(); success(); }} />
->>>>>>> 10c96717434241d43cfc92e2980b204ec3cd9a66
               {m.premio ? <T muted small>Depois de salvar: {m.premio}.</T> : null}
             </View>
           ) : null}
