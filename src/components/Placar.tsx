@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useStore } from '@/lib/store';
 import { addDays, mkey, today } from '@/lib/dates';
 import { Docs, MOODN, finSums, habOn, habits } from '@/lib/planner';
@@ -7,7 +7,9 @@ import { brl } from '@/lib/money';
 import { discsDe, materias, MateriaPlus, minutosSemana, revisoesHoje } from '@/lib/estudos';
 import { diasSeguidos, livros, paginasPeriodo, statusDe } from '@/lib/leitura';
 import { HUMOR_EMOJI, jardim, nivel, resumoDia, sequencia } from '@/lib/jogo';
-import { C, F } from '@/lib/theme';
+import { C, F, PASTEL, Tom } from '@/lib/theme';
+
+const TONS: Tom[] = ['pessego', 'sol', 'menta', 'ceu', 'lilas', 'rosa'];
 
 type Chip = [string, string, string]; // emoji, valor, rótulo
 const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `${m}min`);
@@ -86,22 +88,21 @@ export function Placar({ rota }: { rota: string }) {
   const chips = useMemo(() => (off ? null : chipsDe(rota, docs)), [rota, docs, off]);
   if (!chips) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14, flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
-      {chips.map(([e, v, l]) => (
-        <View key={l} style={st.chip} accessibilityLabel={`${v} ${l}`}>
-          <Text style={{ fontSize: 20 }}>{e}</Text>
-          <View>
-            <Text style={st.v} numberOfLines={1}>{v}</Text>
-            <Text style={st.l} numberOfLines={1}>{l}</Text>
-          </View>
+    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+      {chips.map(([e, v, l], i) => (
+        <View key={l} style={[st.chip, { backgroundColor: PASTEL[TONS[i % TONS.length]].bg }]} accessibilityLabel={`${v} ${l}`}>
+          <Text style={{ fontSize: 18 }}>{e}</Text>
+          <Text style={st.v} numberOfLines={1} adjustsFontSizeToFit>{v}</Text>
+          <Text style={st.l} numberOfLines={2}>{l}</Text>
         </View>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
 const st = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.surface, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, minHeight: 50 },
-  v: { fontFamily: F.bodySemi, fontSize: 15, color: C.ink },
-  l: { fontFamily: F.body, fontSize: 11, color: C.muted },
+  // 4 quadradinhos coloridos lado a lado (cabem no celular sem cortar)
+  chip: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, borderRadius: 18, paddingHorizontal: 6, paddingVertical: 10 },
+  v: { fontFamily: F.bodySemi, fontSize: 16, color: C.ink, marginTop: 2 },
+  l: { fontFamily: F.body, fontSize: 11, color: C.muted, textAlign: 'center', lineHeight: 14 },
 });

@@ -49,11 +49,12 @@ export default function Estudos() {
 
       {ativo ? <SessaoAtiva ativo={ativo} mat={mats.find((x) => x.id === ativo.m)} /> : null}
 
-      <Row style={{ gap: 8, marginBottom: 12 }}>
+      {/* com o placar colorido ligado, esses números já aparecem lá em cima */}
+      {docs['t-cfg']?.app?.jogo === false ? <Row style={{ gap: 8, marginBottom: 12 }}>
         <View style={st.tile}><Text style={st.tileL}>Hoje</Text><Text style={st.tileV}>{horas(hojeMin)}</Text></View>
         <View style={st.tile}><Text style={st.tileL}>Últimos 7 dias</Text><Text style={st.tileV}>{horas(semana)}</Text></View>
         <View style={st.tile}><Text style={st.tileL}>Revisar hoje</Text><Text style={st.tileV}>{rev.length}</Text></View>
-      </Row>
+      </Row> : null}
 
       {rev.length ? (
         <Card title="Revisar hoje">
@@ -84,8 +85,8 @@ export default function Estudos() {
 
       <Card title={mats.length ? 'Novo estudo' : 'O que você quer estudar?'}>
         <Row>
-          <TextInput style={st.inp} value={novo} onChangeText={setNovo} placeholder="ex.: Inglês" placeholderTextColor={C.placeholder} onSubmitEditing={() => add()} returnKeyType="done" />
-          <Btn title="Adicionar" onPress={() => add()} color={strong} />
+          <TextInput style={[st.inp, { minWidth: 0 }]} value={novo} onChangeText={setNovo} placeholder="ex.: Inglês" placeholderTextColor={C.placeholder} onSubmitEditing={() => add()} returnKeyType="done" />
+          <Btn title="Adicionar" onPress={() => add()} color={strong} style={{ flexShrink: 0, paddingHorizontal: 14 }} />
         </Row>
         <View style={st.chips}>
           {SUGESTOES_MAT.filter((s) => !mats.some((x) => x.n === s)).map((s) => (

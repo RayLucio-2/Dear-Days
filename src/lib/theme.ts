@@ -83,4 +83,24 @@ export const F = {
   bodySemi: 'IBMPlexSans_600SemiBold',
 };
 
-export const R = { sm: 10, md: 14, lg: 22 };
+export const R = { sm: 10, md: 14, lg: 24 };
+
+/**
+ * Tons pastel dos selinhos dos cartões (fundo clarinho + cor do emoji/detalhe).
+ * Cada assunto tem a sua cor, para reconhecer as partes de longe.
+ */
+const PASTEL_CLARO = {
+  rosa: ['#FBE4E6', '#C2626F'],
+  pessego: ['#FDE8DA', '#C27445'],
+  sol: ['#FBF0C9', '#A88320'],
+  menta: ['#DDF1E4', '#4F8A63'],
+  ceu: ['#DDEDF8', '#4C7FA8'],
+  lilas: ['#ECE4F7', '#7C62A8'],
+  areia: ['#F1EBE2', '#8A7660'],
+} as const;
+export type Tom = keyof typeof PASTEL_CLARO;
+export const PASTEL: Record<Tom, { bg: string; fg: string }> = Object.fromEntries(
+  Object.entries(PASTEL_CLARO).map(([k, [bg, fg]]) => [k, DARK ? { bg: mix(fg, '#1B1917', 0.72), fg: mix(fg, '#FFFFFF', 0.35) } : { bg, fg }]),
+) as any;
+/** Sombra bem suave e quente para os cartões flutuarem um pouquinho sobre o fundo. */
+export const SOMBRA = DARK ? {} : { shadowColor: '#8A6A4A', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 1 };

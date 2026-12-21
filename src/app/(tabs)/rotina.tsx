@@ -9,7 +9,7 @@ import { CATN, CATS, CATSTRONG, monthColor, Rule, uid } from '@/lib/planner';
 import { useWide } from '@/lib/layout';
 
 import { Btn, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
-import { C, F, R } from '@/lib/theme';
+import { C, F, R, SOMBRA } from '@/lib/theme';
 
 /** Primeiro dia (a partir de hoje ou do início da tarefa) que cai num dos dias escolhidos. */
 function nextOn(days: number[], from?: string) {
@@ -118,7 +118,7 @@ const st = StyleSheet.create({
   pacoteD: { fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 18 },
   pacoteI: { fontFamily: F.body, fontSize: 13, color: C.ink, lineHeight: 20 },
   list: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  card: { backgroundColor: C.surface, borderRadius: R.lg, borderLeftWidth: 3, padding: 16, gap: 6 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, borderLeftWidth: 3, padding: 16, gap: 6 },
   tm: { flex: 0, width: 64, textAlign: 'center', minHeight: 34, paddingVertical: 4 },
   cat: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
   days: { flexDirection: 'row', gap: 4, marginTop: 4 },

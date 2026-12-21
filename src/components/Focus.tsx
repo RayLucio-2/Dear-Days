@@ -9,7 +9,7 @@ import { CATS, dayQueue, ENERGIA, QItem } from '@/lib/planner';
 import { SubList, subCount, toggleRuleSub } from './TaskItem';
 import { TimerDisc } from './TimerDisc';
 import { Btn, Row, T } from './ui';
-import { C, F, R } from '@/lib/theme';
+import { C, F, R, SOMBRA } from '@/lib/theme';
 
 const itemKey = (x: QItem) => (x.kind === 'meta' ? 'm' + x.i : x.kind === 'task' ? 't' + x.i : 'r' + x.r.id);
 const titleOf = (x: QItem) => (x.kind === 'meta' ? x.t : x.kind === 'task' ? String(x.task.t || '') : x.r.t);
@@ -204,7 +204,7 @@ const st = StyleSheet.create({
   en: { width: 32, height: 28, borderRadius: 14, backgroundColor: C.glass, alignItems: 'center', justifyContent: 'center' },
   lowNote: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.sand, borderRadius: R.md, padding: 10, marginBottom: 12 },
   lowT: { flex: 1, fontFamily: F.body, fontSize: 13, color: C.ink },
-  card: { backgroundColor: C.surface, borderRadius: 28, padding: 26, paddingTop: 22, marginBottom: 14 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: 28, padding: 26, paddingTop: 22, marginBottom: 14 },
   bar: { width: 44, height: 5, borderRadius: 3, marginBottom: 14 },
   kind: { fontFamily: F.bodySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 6 },
   big: { fontFamily: F.title, fontSize: 34, lineHeight: 40, color: C.ink, marginBottom: 10 },

@@ -9,11 +9,11 @@ import { success, tap } from '@/lib/actions';
 import {
   FRASES, HUMOR_EMOJI, HUMOR_MSG, HUMOR_NOME, desafioDe, jardim, nivel, proximoAssunto, resumoDia, selos, sequencia, surpresa,
 } from '@/lib/jogo';
-import { C, DARK, F, R } from '@/lib/theme';
+import { C, DARK, F, PASTEL, R, SOMBRA } from '@/lib/theme';
+import { Selo } from './ui';
 
 const FOGO_BG = DARK ? '#3A2A1E' : '#FFF1E3';
 const FOGO_TX = DARK ? '#F3C79B' : '#8A4B1F';
-const ESCURO = DARK ? '#33302C' : '#2F2B27';
 const horaAgora = () => new Date().getHours();
 const agoraISO = () => new Date().toISOString();
 
@@ -106,15 +106,15 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
 
       {/* Humor */}
       <View style={st.card}>
-        <Text style={[st.h2, { marginBottom: 12 }]}>Como você chega hoje?</Text>
-        <View style={[st.row, { justifyContent: 'space-between' }]}>
+        <View style={[st.row, { gap: 10, marginBottom: 12 }]}><Selo emoji="💭" tom="rosa" /><Text style={st.h2}>Como você chega hoje?</Text></View>
+        <View style={[st.row, { justifyContent: 'space-between', gap: 2 }]}>
           {HUMOR_EMOJI.map((e, i) => {
             const on = mood === i + 1;
             return (
               <Pressable key={i} onPress={() => { set('d-' + tk, 'mood', on ? 0 : i + 1); tap(); }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={HUMOR_NOME[i]}
-                style={[{ alignItems: 'center', gap: 4, minWidth: 48, minHeight: 44 }, mood && !on ? { opacity: 0.35 } : null]}>
-                <View style={[st.humor, on && { borderColor: strong, transform: [{ scale: 1.08 }] }]}><Text style={{ fontSize: 26 }}>{e}</Text></View>
-                <Text style={st.mini}>{HUMOR_NOME[i]}</Text>
+                style={[{ alignItems: 'center', gap: 4, flex: 1, minWidth: 0, minHeight: 44 }, mood && !on ? { opacity: 0.35 } : null]}>
+                <View style={[st.humor, on && { borderColor: strong, transform: [{ scale: 1.08 }] }]}><Text style={{ fontSize: 23 }}>{e}</Text></View>
+                <Text style={st.mini} numberOfLines={1}>{HUMOR_NOME[i]}</Text>
               </Pressable>
             );
           })}
@@ -168,26 +168,26 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
       </View>
 
       {/* Desafio do dia */}
-      <View style={[st.card, { backgroundColor: ESCURO }]}>
+      <View style={[st.card, { backgroundColor: PASTEL.lilas.bg }]}>
         <View style={[st.row, { justifyContent: 'space-between' }]}>
-          <Text style={[st.eyebrow, { color: '#F1DCC2' }]}>🎯 Desafio do dia</Text>
-          <Text style={{ fontFamily: F.body, fontSize: 12, color: '#D8CFC4' }}>{hoje.desafio ? 'feito!' : `acaba em ${24 - h}h`}</Text>
+          <Text style={[st.eyebrow, { color: PASTEL.lilas.fg }]}>🎯 Desafio do dia</Text>
+          <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted }}>{hoje.desafio ? 'feito!' : `acaba em ${24 - h}h`}</Text>
         </View>
-        <Text style={[st.grande, { color: '#fff', marginTop: 6 }]}>{dEmoji} {dTxt}</Text>
+        <Text style={[st.grande, { marginTop: 6 }]}>{dEmoji} {dTxt}</Text>
         {hoje.desafio ? (
-          <Text style={{ fontFamily: F.bodyMed, fontSize: 14, color: '#F1DCC2', marginTop: 10 }}>🏅 Desafio cumprido! +50 XP</Text>
+          <Text style={{ fontFamily: F.bodyMed, fontSize: 14, color: PASTEL.lilas.fg, marginTop: 10 }}>🏅 Desafio cumprido! +50 XP</Text>
         ) : (
-          <Pressable onPress={() => { set('d-' + tk, 'desafio', true); success(); }} style={[st.btn, { backgroundColor: '#F1DCC2', marginTop: 12, alignSelf: 'flex-start', paddingHorizontal: 18 }]} accessibilityRole="button">
-            <Text style={[st.btnT, { color: '#2F2B27' }]}>✅ Consegui!</Text>
+          <Pressable onPress={() => { set('d-' + tk, 'desafio', true); success(); }} style={[st.btn, { backgroundColor: PASTEL.lilas.fg, marginTop: 12, alignSelf: 'flex-start', paddingHorizontal: 18 }]} accessibilityRole="button">
+            <Text style={[st.btnT, { color: '#fff' }]}>✅ Consegui!</Text>
           </Pressable>
         )}
-        <Text style={{ fontFamily: F.body, fontSize: 12, color: '#D8CFC4', marginTop: 10 }}>5 desafios = selo 🧠 Mente afiada</Text>
+        <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted, marginTop: 10 }}>5 desafios = selo 🧠 Mente afiada</Text>
       </View>
 
       {/* Anéis de hoje */}
       <View style={st.card}>
         <View style={[st.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
-          <Text style={st.h2}>Hoje até agora</Text>
+          <View style={[st.row, { gap: 10, flexShrink: 1 }]}><Selo emoji="📊" tom="ceu" /><Text style={st.h2}>Hoje até agora</Text></View>
           <Text style={st.muted}>toque para registrar</Text>
         </View>
         <View style={st.row}>
@@ -226,7 +226,7 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
 
       {/* Jardim */}
       <View style={st.card}>
-        <Text style={st.h2}>🪴 Seu jardim do mês</Text>
+        <View style={[st.row, { gap: 10 }]}><Selo emoji="🪴" tom="menta" /><Text style={st.h2}>Seu jardim do mês</Text></View>
         <View style={st.jardim}>
           {Array.from({ length: jd.offset }, (_, i) => <View key={'v' + i} style={st.canteiro} />)}
           {jd.dias.map((x) => (
@@ -243,7 +243,7 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
 
       {/* Selos */}
       <View style={st.card}>
-        <Text style={[st.h2, { marginBottom: 12 }]}>🏅 Seus selos <Text style={st.muted}>({sl.filter((x) => x.ok).length} de {sl.length})</Text></Text>
+        <View style={[st.row, { gap: 10, marginBottom: 12 }]}><Selo emoji="🏅" tom="sol" /><Text style={st.h2}>Seus selos <Text style={st.muted}>({sl.filter((x) => x.ok).length} de {sl.length})</Text></Text></View>
         <View style={st.selos}>
           {sl.map((x) => (
             <View key={x.n} style={{ width: '25%', alignItems: 'center', gap: 4, marginBottom: 12 }} accessibilityLabel={`${x.n}${x.ok ? ', conquistado' : ', ainda não'}`}>
@@ -306,7 +306,7 @@ function Anel({ e, v, n, pc, cor, onPress }: { e: string; v: string; n: string; 
 const st = StyleSheet.create({
   fogo: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: FOGO_BG, borderRadius: 999, paddingHorizontal: 12, minHeight: 40 },
   fogoN: { fontFamily: F.bodySemi, fontSize: 16, color: FOGO_TX },
-  card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   nivelIc: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   h2: { fontFamily: F.title, fontSize: 21, color: C.ink },
@@ -320,7 +320,7 @@ const st = StyleSheet.create({
   fill: { height: '100%', borderRadius: 99 },
   semana: { flexDirection: 'row', marginTop: 12 },
   bola: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  humor: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: C.sand, borderWidth: 3, borderColor: 'transparent' },
+  humor: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: C.sand, borderWidth: 3, borderColor: 'transparent' },
   balao: { backgroundColor: C.bg, borderRadius: 14, padding: 12, marginTop: 12 },
   balaoT: { fontFamily: F.body, fontSize: 13, color: C.ink, lineHeight: 19 },
   eyebrow: { fontFamily: F.bodySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: C.ink },

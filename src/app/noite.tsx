@@ -7,7 +7,7 @@ import { Task, monthColor } from '@/lib/planner';
 import { moveTask, success, tap } from '@/lib/actions';
 import { nivel, proximoAssunto, resumoDia, sequencia } from '@/lib/jogo';
 import { Field, IconBtn, Screen } from '@/components/ui';
-import { C, F, R } from '@/lib/theme';
+import { C, F, R, SOMBRA } from '@/lib/theme';
 
 const NOITE = '#2E3445';
 const NOTAS: [string, string][] = [['😩', 'difícil'], ['😕', 'meio assim'], ['🙂', 'ok'], ['😊', 'bom'], ['🤩', 'incrível']];
@@ -158,7 +158,7 @@ const st = StyleSheet.create({
   topoEy: { fontFamily: F.bodySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: '#C9D3E6', marginTop: 4 },
   topoH: { fontFamily: F.title, fontSize: 34, color: '#fff', marginTop: 4 },
   topoS: { fontFamily: F.body, fontSize: 14, color: '#E3E8F2', lineHeight: 20, marginTop: 4 },
-  card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
   h2: { fontFamily: F.title, fontSize: 21, color: C.ink },
   t: { fontFamily: F.bodyMed, fontSize: 15, color: C.ink },
   p: { fontFamily: F.body, fontSize: 14, color: C.ink, lineHeight: 20 },

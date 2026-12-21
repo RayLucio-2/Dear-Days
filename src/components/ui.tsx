@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { C, F, R } from '@/lib/theme';
+import { C, F, PASTEL, R, SOMBRA, Tom } from '@/lib/theme';
 import { useStore } from '@/lib/store';
 import { tap } from '@/lib/actions';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
@@ -22,15 +22,48 @@ const EMOJI: Record<string, string> = {
   'Revisar hoje': '🔁', 'Sua evolução': '📈', 'Horas por semana': '⏱️', 'Questões': '✍️', 'Data da prova': '📆', 'Como estudar sem desistir': '💡', 'Nova disciplina': '➕', 'Monte seu edital': '🧩',
   'Lidos': '🏆', 'Suas leituras': '📚', 'Páginas por semana': '📖', 'Páginas acumuladas no ano': '📈', 'Quero ler': '🔖', 'Adicionar livro': '➕',
   'Minha palavra para o ano': '✨', 'Em dezembro, quero estar…': '🎄', 'Áreas da vida': '🧭', 'Quero parar com algo': '🛑',
+  'Caixinhas': '🐷', 'Orçamento do mês': '🧮', 'Para onde foi o dinheiro': '🍩', 'Assinatura': '💳', 'Google Agenda': '📆', 'Senha': '🔒', 'Você': '🙂', 'Excluir minha conta': '🗑️',
+  'Hobbies que quero experimentar': '🎨', 'Meus hobbies': '🧶', 'Nova nota': '📝',
   'Ferramentas': '🧰', 'Cópia de segurança': '💾', 'Aparência': '🎨', 'Cor do planner': '🎨', 'Abas': '📑', 'Tela de Início': '🏠', 'Atalhos do Início': '⚡', 'Abrir o app em': '🚪', 'Avisos': '🔔',
 };
 const EMOJI_PAG: Record<string, string> = { estudos: '📚', leitura: '📖', sono: '🌙', parar: '🛑', compras: '🛒', rotina: '🔁', mais: '✨', personalizar: '🎨' };
-const comEmoji = (t?: string) => {
-  if (!t) return t;
+/** Emoji do título do cartão ('' quando não tem). */
+const emojiDe = (t?: string) => {
+  if (!t) return '';
   const base = t.replace(/ \(\d+\)$/, '');
-  const e = EMOJI[t] || EMOJI[base] || (/^Livros terminados/.test(t) ? '🏆' : '');
-  return e ? `${e} ${t}` : t;
+  return EMOJI[t] || EMOJI[base] || (/^Livros terminados/.test(t) ? '🏆' : '');
 };
+/** Cor pastel de cada emoji: tarefas em pêssego, dinheiro em menta, estudo em lilás… */
+const TOM_DE: Record<string, Tom> = {
+  '💭': 'rosa', '🌸': 'rosa', '💛': 'rosa', '🗓️': 'rosa', '🎨': 'rosa',
+  '✅': 'pessego', '📝': 'pessego', '⏭️': 'pessego', '🗒️': 'pessego', '⏰': 'pessego', '🧾': 'pessego', '📦': 'pessego', '🛑': 'pessego', '🚪': 'pessego',
+  '⭐': 'sol', '🎯': 'sol', '✨': 'sol', '🏆': 'sol', '🎄': 'sol', '⚡': 'sol', '💡': 'sol', '🔔': 'sol',
+  '🌱': 'menta', '🧮': 'menta', '🙂': 'rosa', '🧶': 'rosa', '🔒': 'ceu', '🗑️': 'rosa', '💵': 'menta', '💰': 'menta', '🐷': 'menta', '🛒': 'menta', '🥗': 'menta', '📈': 'menta', '🍩': 'menta', '🏠': 'menta', '👟': 'menta', '💳': 'menta',
+  '💧': 'ceu', '🌙': 'ceu', '📊': 'ceu', '⏳': 'ceu', '💾': 'ceu', '📑': 'ceu', '🧭': 'ceu', '⏱️': 'ceu', '📆': 'ceu',
+  '📚': 'lilas', '📖': 'lilas', '🔁': 'lilas', '✍️': 'lilas', '🧩': 'lilas', '🔖': 'lilas', '➕': 'lilas', '📅': 'lilas',
+};
+export const tomDe = (e: string): Tom => TOM_DE[e] || 'areia';
+
+/** Selinho redondo e colorido com o emoji (ou ícone) do cartão. */
+export function Selo({ emoji, icon, tom = 'areia', size = 34 }: { emoji?: string; icon?: any; tom?: Tom; size?: number }) {
+  const p = PASTEL[tom];
+  return (
+    <View style={[s.selo, { width: size, height: size, borderRadius: size * 0.36, backgroundColor: p.bg }]} accessible={false}>
+      {emoji ? <Text style={{ fontSize: size * 0.5, lineHeight: size * 0.62 }}>{emoji}</Text> : icon ? <Ionicons name={icon} size={size * 0.52} color={p.fg} /> : null}
+    </View>
+  );
+}
+
+/** Título de cartão: selinho + nome. */
+function TituloCartao({ title, icon, iconTom }: { title: string; icon?: any; iconTom?: Tom }) {
+  const e = emojiDe(title);
+  return (
+    <View style={s.tituloRow}>
+      {e ? <Selo emoji={e} tom={tomDe(e)} /> : icon ? <Selo icon={icon} tom={iconTom} /> : null}
+      <Text style={[s.h2, { flexShrink: 1 }]}>{title}</Text>
+    </View>
+  );
+}
 
 /** Altura do teclado no celular (0 quando fechado ou no navegador). */
 function useTeclado(aoAbrir?: (altura: number) => void) {
@@ -138,7 +171,10 @@ export function H1({ children, sub, color }: { children: React.ReactNode; sub?: 
     <View style={{ marginBottom: 14 }}>
       <VoltarMais />
       {sub ? <Text style={[s.eyebrow, color ? { color } : null]}>{sub}</Text> : null}
-      <Text style={s.h1}>{children}{EMOJI_PAG[pag] ? ` ${EMOJI_PAG[pag]}` : ''}</Text>
+      <View style={s.h1Row}>
+        <Text style={[s.h1, { flexShrink: 1 }]}>{children}</Text>
+        {EMOJI_PAG[pag] ? <Selo emoji={EMOJI_PAG[pag]} tom={tomDe(EMOJI_PAG[pag])} size={40} /> : null}
+      </View>
     </View>
   );
 }
@@ -148,7 +184,7 @@ export function Card({ title, children, style, right, tint }: { title?: string; 
     <View style={[s.card, tint ? { borderTopColor: tint, borderTopWidth: 4 } : null, style]}>
       {title ? (
         <View style={s.cardHead}>
-          <Text style={s.h2}>{comEmoji(title)}</Text>
+          <TituloCartao title={title} />
           {right}
         </View>
       ) : null}
@@ -161,7 +197,9 @@ export function Card({ title, children, style, right, tint }: { title?: string; 
 export function Section({ title, color }: { title: string; color?: string }) {
   return (
     <View style={s.section}>
+      <View style={[s.sectionDot, color ? { backgroundColor: color } : null]} />
       <Text style={[s.sectionT, color ? { color } : null]}>{title}</Text>
+      <View style={s.sectionLine} />
     </View>
   );
 }
@@ -186,9 +224,9 @@ export function Fold({ id, title, summary, children, right, icon, color = C.mute
     <View style={[s.card, closed && s.cardClosed]}>
       <Pressable onPress={() => set('t-cfg', `app.fechados.${id}`, !closed)} accessibilityRole="button" accessibilityState={{ expanded: !closed }}
         accessibilityLabel={`${title}${closed ? ', fechado' : ''}`} hitSlop={6} style={[s.foldHead, !closed && { marginBottom: 14 }]}>
-        {comEmoji(title) === title && icon ? <Ionicons name={icon} size={18} color={color} style={{ opacity: 0.75 }} /> : null}
+        {emojiDe(title) ? <Selo emoji={emojiDe(title)} tom={tomDe(emojiDe(title))} /> : icon ? <Selo icon={icon} /> : null}
         <View style={{ flex: 1 }}>
-          <Text style={s.h2}>{comEmoji(title)}</Text>
+          <Text style={s.h2}>{title}</Text>
           {closed && summary ? <Text style={s.foldSum} numberOfLines={1}>{summary}</Text> : null}
         </View>
         {right}
@@ -314,19 +352,24 @@ export const s = StyleSheet.create({
   t: { fontFamily: F.body, fontSize: 15, color: C.ink, lineHeight: 21 },
   num: { fontVariant: ['tabular-nums'] },
   // cartões sem borda nem sombra: só o branco sobre o creme
-  card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 14 },
-  dica: { backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14, borderLeftWidth: 4, borderLeftColor: C.accent },
+  // cartão branco, bem arredondado, com uma sombra quente quase invisível
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14, ...SOMBRA },
+  selo: { alignItems: 'center', justifyContent: 'center' },
+  tituloRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  h1Row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dica: { backgroundColor: PASTEL.ceu.bg, borderRadius: R.lg, padding: 18, marginBottom: 14 },
   dicaO: { fontFamily: F.bodyMed, fontSize: 14, color: C.ink, lineHeight: 20 },
   dicaEx: { fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 19, fontStyle: 'italic' },
   dicaBtn: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: C.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
   dicaBtnT: { fontFamily: F.bodySemi, fontSize: 14, color: '#fff' },
-  cardClosed: { paddingVertical: 16, backgroundColor: C.glass },
+  cardClosed: { paddingVertical: 14 },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 30 },
   foldIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   foldSum: { fontFamily: F.body, fontSize: 13, color: C.muted, marginTop: 2 },
-  section: { marginTop: 22, marginBottom: 10, paddingHorizontal: 4 },
-  sectionT: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted, opacity: 0.85 },
-  sectionLine: { flex: 1, height: 1, backgroundColor: C.hair },
+  section: { marginTop: 22, marginBottom: 12, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sectionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent },
+  sectionT: { fontFamily: F.bodySemi, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted },
+  sectionLine: { flex: 1, height: 1, backgroundColor: C.line },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   input: { fontFamily: F.body, fontSize: 15, color: C.ink, borderBottomWidth: 1, borderBottomColor: C.hair, paddingVertical: 9, minHeight: 42, flex: 1 },
   multi: { minHeight: 84, textAlignVertical: 'top', borderWidth: 0, borderRadius: R.md, padding: 12, backgroundColor: C.field, lineHeight: 22 },

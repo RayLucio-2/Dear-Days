@@ -9,7 +9,7 @@ import { monthColor, VARIA } from '@/lib/planner';
 import { addEntrada, addGasto } from '@/lib/fin';
 import { brl } from '@/lib/money';
 import { ItemIA, organizarTexto } from '@/lib/ia';
-import { Btn, Card, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
+import { Btn, Card, IconBtn, Row, Screen, Selo, T, s as ui } from '@/components/ui';
 import { C, F } from '@/lib/theme';
 
 type Previa = { itens: (ItemIA & { on: boolean })[]; daCaixa: string[] };
@@ -62,7 +62,7 @@ function OrganizarIA({ l, strong }: { l: InboxItem[]; strong: string }) {
 
   return (
     <Card style={{ marginBottom: 14, gap: 8 }}>
-      <Row style={{ gap: 6 }}><Ionicons name="sparkles-outline" size={18} color={strong} /><Text style={[ui.t, { fontFamily: F.bodySemi }]}>Organizar com IA</Text></Row>
+      <Row style={{ gap: 10 }}><Selo emoji="✨" tom="sol" /><Text style={ui.h2}>Organizar com IA</Text></Row>
       <T muted small>Despeje tudo do seu jeito: “pagar a luz, ligar pra minha mãe amanhã, gastei 50 no uber”. O Gemini separa e você confere antes de salvar.</T>
       <TextInput value={texto} onChangeText={setTexto} multiline placeholder="O que está na sua cabeça?" placeholderTextColor={C.placeholder}
         style={[ui.input, { backgroundColor: C.bg, borderBottomWidth: 0, borderRadius: 14, paddingHorizontal: 14, paddingTop: 10, minHeight: 80, textAlignVertical: 'top' }]} accessibilityLabel="Texto para organizar" />

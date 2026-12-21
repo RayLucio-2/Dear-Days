@@ -6,7 +6,7 @@ import { ABR, DIAS, today } from '@/lib/dates';
 import { monthColor } from '@/lib/planner';
 import { HUMOR_EMOJI, nivel, selos, semana, sequencia } from '@/lib/jogo';
 import { Field, IconBtn, Screen } from '@/components/ui';
-import { C, F, R } from '@/lib/theme';
+import { C, F, R, SOMBRA } from '@/lib/theme';
 
 const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `${m} min`);
 
@@ -126,7 +126,7 @@ const st = StyleSheet.create({
   ey: { fontFamily: F.bodySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: C.muted },
   h1: { fontFamily: F.title, fontSize: 32, color: C.ink, marginTop: 4, marginBottom: 14 },
   h2: { fontFamily: F.title, fontSize: 21, color: C.ink },
-  card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
   big: { fontFamily: F.title, fontSize: 44, color: C.ink, lineHeight: 48 },
   big2: { fontFamily: F.title, fontSize: 30, color: C.ink },
   t: { fontFamily: F.bodySemi, fontSize: 14, color: C.ink },
