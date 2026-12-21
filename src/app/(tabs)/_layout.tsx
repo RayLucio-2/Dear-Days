@@ -91,7 +91,11 @@ export default function TabsLayout() {
               tabBarPosition: 'left' as const,
               tabBarVariant: 'material' as const,
               tabBarLabelPosition: 'beside-icon' as const,
-              tabBarStyle: { backgroundColor: C.bg, borderRightColor: C.hair, width: 230, minWidth: 230, maxWidth: 230, flexGrow: 0, flexShrink: 0, paddingTop: 20 },
+              tabBarStyle: {
+                backgroundColor: C.bg, borderRightColor: C.hair, width: 230, minWidth: 230, maxWidth: 230, flexGrow: 0, flexShrink: 0, paddingTop: 20,
+                // janela baixa (notebook, zoom): o menu rola sozinho em vez de empurrar a página para fora da tela
+                ...(Platform.OS === 'web' ? ({ maxHeight: '100vh', overflowY: 'auto', paddingBottom: 20 } as any) : null),
+              },
               tabBarItemStyle: { justifyContent: 'flex-start', paddingHorizontal: 14, borderRadius: 12, marginHorizontal: 8, marginVertical: 1, minHeight: 44 },
               tabBarActiveBackgroundColor: C.surface,
               tabBarLabelStyle: { fontFamily: F.body, fontSize: 14, marginLeft: 10 },
