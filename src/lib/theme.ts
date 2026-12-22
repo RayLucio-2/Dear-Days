@@ -21,38 +21,40 @@ function lerTema(): Tema {
 export const TEMA: Tema = lerTema();
 export const DARK = TEMA === 'escuro' || (TEMA === 'auto' && Appearance.getColorScheme() === 'dark');
 
+// Paleta "Dear Days rosé": fundo blush, cartões quase brancos, marrom quente e caramelo,
+// com sálvia, rosa e lavanda nos detalhes (como nas telas de referência).
 const CLARO = {
-  bg: '#F7F4EE',
-  surface: '#FFFEFB',
-  ink: '#2D2A25',
-  muted: '#756F65',
-  line: '#E8E2D8',
-  hair: '#F0ECE5',
-  sand: '#EEE8DE',
-  faint: '#AAA196',
-  accent: '#8A7658',
-  danger: '#A96368',
-  ok: '#66806A',
-  glass: 'rgba(255,254,251,0.82)',
-  field: '#F5F1EA',
-  placeholder: '#AAA196',
+  bg: '#FAF1EC', // blush
+  surface: '#FFFDFB',
+  ink: '#3A2E2A', // marrom quase preto
+  muted: '#75665F',
+  line: '#F0E2DA',
+  hair: '#F5EAE4',
+  sand: '#F3E7E0', // trilhos de barras e fundos neutros
+  faint: '#C2B1A8',
+  accent: '#97603F', // caramelo (escurecido para leitura)
+  danger: '#B4545E',
+  ok: '#61784F', // sálvia escura
+  glass: 'rgba(255,253,251,0.75)',
+  field: '#FCF6F2',
+  placeholder: '#BFAEA5',
 };
 
 const ESCURO: typeof CLARO = {
-  bg: '#1D1B18',
-  surface: '#292621',
-  ink: '#F0EBE2',
-  muted: '#B4AA9D',
-  line: '#403A32',
-  hair: '#342F29',
-  sand: '#332E27',
-  faint: '#81776B',
-  accent: '#C0A77F',
-  danger: '#D69A9D',
-  ok: '#9BB99A',
-  glass: 'rgba(255,255,255,0.06)',
-  field: '#302B25',
-  placeholder: '#81776B',
+  bg: '#1D1817',
+  surface: '#28211F',
+  ink: '#F1E6E0',
+  muted: '#AFA59A',
+  line: '#3A3531',
+  hair: '#2F2B28',
+  sand: '#2C2825',
+  faint: '#6F675F',
+  accent: '#CDB291',
+  danger: '#D29399',
+  ok: '#97B98F',
+  glass: 'rgba(255,255,255,0.07)',
+  field: '#2B2724',
+  placeholder: '#7C746B',
 };
 
 export const C = DARK ? ESCURO : CLARO;
@@ -83,24 +85,32 @@ export const F = {
   bodySemi: 'IBMPlexSans_600SemiBold',
 };
 
-export const R = { sm: 10, md: 16, lg: 22 };
+export const R = { sm: 10, md: 14, lg: 22 };
+/** Espaços padrão (múltiplos de 4) para margens e respiros. */
+export const ESP = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
 /**
  * Tons pastel dos selinhos dos cartões (fundo clarinho + cor do emoji/detalhe).
  * Cada assunto tem a sua cor, para reconhecer as partes de longe.
  */
+// Rosé (emoções), Pêssego (tarefas), Caramelo (metas), Sálvia (dinheiro e hábitos),
+// Azul (corpo, sono, dados), Lavanda (estudo e leitura), Areia (o resto)
 const PASTEL_CLARO = {
-  rosa: ['#FBE4E6', '#C2626F'],
-  pessego: ['#FDE8DA', '#C27445'],
-  sol: ['#FBF0C9', '#A88320'],
-  menta: ['#DDF1E4', '#4F8A63'],
-  ceu: ['#DDEDF8', '#4C7FA8'],
-  lilas: ['#ECE4F7', '#7C62A8'],
-  areia: ['#F1EBE2', '#8A7660'],
+  rosa: ['#F8E1E1', '#B85F6A'],
+  pessego: ['#FBE6D8', '#B06E46'],
+  sol: ['#FBEFD9', '#9E7631'],
+  menta: ['#E3EDDF', '#61784F'],
+  ceu: ['#E1EAF3', '#5C7A9C'],
+  lilas: ['#ECE5F5', '#7F68AA'],
+  areia: ['#F3E7E0', '#93725F'],
 } as const;
+/** Cores das barras (hábitos, metas, gráficos), como nas telas de referência. */
+export const BARRAS = { salvia: '#8FA382', rosa: '#E89AA2', caramelo: '#DDB48E', lavanda: '#B9A5DA', azul: '#9DB6D3' };
 export type Tom = keyof typeof PASTEL_CLARO;
 export const PASTEL: Record<Tom, { bg: string; fg: string }> = Object.fromEntries(
   Object.entries(PASTEL_CLARO).map(([k, [bg, fg]]) => [k, DARK ? { bg: mix(fg, '#1B1917', 0.72), fg: mix(fg, '#FFFFFF', 0.35) } : { bg, fg }]),
 ) as any;
-/** Sombra bem suave e quente para os cartões flutuarem um pouquinho sobre o fundo. */
-export const SOMBRA = DARK ? {} : { shadowColor: '#66543D', shadowOpacity: 0.055, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
+/** Cartões: borda fina + sombra quase invisível (visual editorial, sem "flutuar" demais). */
+export const SOMBRA = DARK
+  ? { borderWidth: 1, borderColor: '#2E2C29' }
+  : { borderWidth: 1, borderColor: '#F2E3DA', shadowColor: '#B9876B', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 1 };

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore } from '@/lib/store';
-import { CATN, CATS, CATSTRONG, ENERGIA, ENERGIA_ICON, Rule, Sub, Task } from '@/lib/planner';
+import { CATN, CATS, CATSTRONG, ENERGIA, ENERGIA_ICON, Rule, Sub, Task, PRIORIDADE } from '@/lib/planner';
 import { moveTask, success, tap, tomorrowOf } from '@/lib/actions';
 import { openGcal } from '@/lib/gcal';
 import { Quebra, quebrarTarefa } from '@/lib/ia';
@@ -32,7 +32,7 @@ export function SubList({ id, i, t, color, big, onToggle }: { id: string; i: num
   if (!subs.length) return null;
   const next = subs.find((x) => !x.ok)?.j;
   return (
-    <View style={{ gap: big ? 10 : 4, marginTop: big ? 4 : 2 }}>
+    <View style={[{ gap: big ? 10 : 4, marginTop: big ? 4 : 4 }, !big && st.subWrap]}>
       {subs.map((x) => (
         <Pressable key={x.j} onPress={() => (onToggle ? onToggle(x.j) : toggleSub(id, i, x.j))} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.ok }}
           style={[st.sub, big && st.subBig, big && x.j === next && { borderColor: color, backgroundColor: C.surface }]}>
@@ -55,6 +55,7 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
   const time = t.time ? `${t.time}${t.end ? '–' + t.end : ''}` : '';
   const est = Number(t.est || 0), real = Number(t.real || 0);
   const en = t.en == null ? null : Number(t.en);
+  const pri = PRIORIDADE[Number(t.pri)];
   const day = id.slice(2);
   const [ia, setIa] = useState<{ carregando?: boolean; r?: Quebra; erro?: string } | null>(null);
 
@@ -90,6 +91,7 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
           <Field doc={id} path={`tl.${i}.t`} placeholder="O que precisa fazer?" style={[st.title, t.ok && st.done]} />
           {time || sc.total || est || real || en != null || (!open && t.desc) ? (
             <Row style={{ gap: 6, flexWrap: 'wrap', marginTop: -2, marginBottom: 4 }}>
+              {pri ? <View style={[st.chip, { backgroundColor: pri.bg }]}><Text style={[st.chipT, { color: pri.fg, fontFamily: F.bodyMed }]}>{pri.n}</Text></View> : null}
               {time ? <View style={[st.chip, { backgroundColor: CATS[cat] }]}><Ionicons name="time-outline" size={12} color={C.ink} /><Text style={st.chipT}>{time}</Text></View> : null}
               {sc.total ? <View style={[st.chip, { backgroundColor: C.sand }]}><Ionicons name="list-outline" size={12} color={C.ink} /><Text style={st.chipT}>{sc.done}/{sc.total}</Text></View> : null}
               {est || real ? <View style={[st.chip, { backgroundColor: C.sand }]}><Ionicons name="hourglass-outline" size={12} color={C.ink} /><Text style={st.chipT}>{real ? `levou ${real}${est ? ` de ~${est}` : ''} min` : `~${est} min`}</Text></View> : null}
@@ -141,6 +143,19 @@ export function TaskItem({ id, i, t, strong, onRepeat, startOpen }: { id: string
             ))}
           </Row>
           {real ? <T muted small>Levou {real} min{est ? `, você estimou ${est}` : ''}.</T> : null}
+
+          <Text style={st.label}>Prioridade</Text>
+          <Row style={{ gap: 6 }}>
+            {[1, 2, 3].map((p) => {
+              const on = Number(t.pri) === p;
+              return (
+                <Pressable key={p} onPress={() => set(id, `tl.${i}.pri`, on ? undefined : p)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  style={[st.opt, { backgroundColor: on ? PRIORIDADE[p].fg : PRIORIDADE[p].bg, borderColor: on ? PRIORIDADE[p].fg : PRIORIDADE[p].bg }]}>
+                  <Text style={[st.optT, { color: on ? '#fff' : PRIORIDADE[p].fg }]}>{PRIORIDADE[p].n}</Text>
+                </Pressable>
+              );
+            })}
+          </Row>
 
           <Text style={st.label}>Energia que pede</Text>
           <Row style={{ gap: 6 }}>
@@ -355,6 +370,8 @@ const st = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   chipT: { fontFamily: F.bodyMed, fontSize: 12, color: C.ink },
   desc: { fontFamily: F.body, fontSize: 12, color: C.muted, flexShrink: 1 },
+  // subtarefas recuadas, presas a uma linha guia à esquerda
+  subWrap: { borderLeftWidth: 1.5, borderLeftColor: C.line, paddingLeft: 12, marginLeft: 2 },
   sub: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3 },
   subBig: { borderWidth: 1, borderColor: C.line, borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 12, backgroundColor: C.bg },
   subT: { fontFamily: F.body, fontSize: 14, color: C.ink, flex: 1 },

@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Svg, { Circle } from 'react-native-svg';
 import { useStore } from '@/lib/store';
 import { key, today } from '@/lib/dates';
-import { habits } from '@/lib/planner';
 import { success, tap } from '@/lib/actions';
 import {
   FRASES, HUMOR_EMOJI, HUMOR_MSG, HUMOR_NOME, desafioDe, jardim, nivel, proximoAssunto, resumoDia, selos, sequencia, surpresa,
@@ -30,8 +28,12 @@ export function Fogo() {
   );
 }
 
-/** Todos os cartões do "jogo" no Início. */
-export function Jogo({ strong, soft }: { strong: string; soft: string }) {
+/**
+ * Cartões do "jogo" no Início, em duas partes:
+ *  agora   humor, como o dia começa, próximo passo e desafio (o que fazer hoje)
+ *  jornada nível, sequência, fechar o dia, semana, jardim, selos e surpresa (mais discreto, no fim)
+ */
+export function Jogo({ strong, soft, parte = 'agora' }: { strong: string; soft: string; parte?: 'agora' | 'jornada' }) {
   const docs = useStore((s) => s.docs);
   const set = useStore((s) => s.set);
   const t = today();
@@ -45,8 +47,7 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
   const sp = useMemo(() => surpresa(docs), [docs]);
   const px = useMemo(() => proximoAssunto(docs), [docs]);
   const ativo = docs['t-est']?.ativo;
-  const hs = habits(docs);
-  const [dEmoji, dTxt] = desafioDe(t);
+  const [, dTxt] = desafioDe(t);
   const h = horaAgora();
   const noite = h >= 18;
   const domingo = t.getDay() === 0;
@@ -64,6 +65,7 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
 
   return (
     <View>
+      {parte === 'jornada' ? (<>
       {/* Nível e XP */}
       <Pressable onPress={() => router.push('/semana-resumo')} style={st.card} accessibilityRole="button" accessibilityLabel={`Nível ${nv.n}, ${nv.nome}`}>
         <View style={st.row}>
@@ -103,7 +105,9 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
         </View>
         {!seq.hojeFeito && seq.dias ? <Text style={[st.muted, { marginTop: 10 }]}>Marque qualquer coisa hoje para manter o 🔥 aceso.</Text> : null}
       </View>
+      </>) : null}
 
+      {parte === 'agora' ? (<>
       {/* Humor */}
       <View style={st.card}>
         <View style={[st.row, { gap: 10, marginBottom: 12 }]}><Selo emoji="💭" tom="rosa" /><Text style={st.h2}>Como você chega hoje?</Text></View>
@@ -125,7 +129,7 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
       {/* Hoje começa com (escolhido ao fechar o dia anterior) */}
       {d.comeca ? (
         <View style={[st.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-          <Text style={{ fontSize: 26 }}>🌅</Text>
+          <Selo icon="sunny-outline" tom="sol" size={40} />
           <View style={{ flex: 1 }}>
             <Text style={st.muted}>Ontem você escolheu começar hoje com</Text>
             <Text style={st.t}>{String(d.comeca)}</Text>
@@ -136,31 +140,31 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
       {/* Próximo passo */}
       <View style={[st.card, { backgroundColor: soft }]}>
         <View style={[st.row, { justifyContent: 'space-between' }]}>
-          <Text style={st.eyebrow}>👉 Seu próximo passo</Text>
+          <Text style={st.eyebrow}>Seu próximo passo</Text>
           <Text style={st.pill}>+15 XP</Text>
         </View>
         {px ? (
           <>
-            <Text style={st.grande}>📚 {px.assunto || px.mat.n}</Text>
-            <Text style={st.t2}>{px.disc ? `${px.disc} · ` : ''}⏱️ 25 minutos</Text>
+            <Text style={st.grande}>{px.assunto || px.mat.n}</Text>
+            <Text style={st.t2}>{px.disc ? `${px.disc} · ` : ''}25 minutos</Text>
             {px.total ? (
               <View style={{ marginTop: 12, gap: 6 }}>
                 <View style={[st.track, { backgroundColor: 'rgba(255,255,255,0.7)', marginVertical: 0 }]}><View style={[st.fill, { width: `${(px.feitos / px.total) * 100}%`, backgroundColor: strong }]} /></View>
-                <Text style={st.t2small}>{px.feitos} de {px.total} assuntos concluídos{px.feitos / px.total >= 0.5 ? '. Já passou da metade! 💪' : '. Um de cada vez! 💪'}</Text>
+                <Text style={st.t2small}>{px.feitos} de {px.total} assuntos concluídos{px.feitos / px.total >= 0.5 ? '. Já passou da metade.' : '. Um de cada vez.'}</Text>
               </View>
             ) : null}
             <View style={[st.row, { marginTop: 14 }]}>
               <Pressable onPress={comecar} style={[st.btn, { backgroundColor: strong, flex: 1 }]} accessibilityRole="button">
-                <Text style={st.btnT}>{ativo ? '⏳ Ver o estudo em andamento' : '▶️ Começar agora'}</Text>
+                <Text style={st.btnT}>{ativo ? 'Ver o estudo em andamento' : 'Começar agora'}</Text>
               </Pressable>
               <Pressable onPress={() => router.navigate('/dia')} style={[st.btn, { backgroundColor: 'rgba(255,255,255,0.7)', paddingHorizontal: 16 }]} accessibilityRole="button">
-                <Text style={[st.btnT, { color: C.ink, fontFamily: F.body }]}>🔀 Outra</Text>
+                <Text style={[st.btnT, { color: C.ink, fontFamily: F.body }]}>Outra</Text>
               </Pressable>
             </View>
           </>
         ) : (
           <>
-            <Text style={st.grande}>📚 Monte seus estudos</Text>
+            <Text style={st.grande}>Monte seus estudos</Text>
             <Text style={st.t2}>Crie um estudo e cole os assuntos. Aqui vai aparecer sempre o próximo.</Text>
             <Pressable onPress={() => router.navigate('/estudos')} style={[st.btn, { backgroundColor: strong, marginTop: 14 }]} accessibilityRole="button"><Text style={st.btnT}>Começar</Text></Pressable>
           </>
@@ -168,39 +172,28 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
       </View>
 
       {/* Desafio do dia */}
-      <View style={[st.card, { backgroundColor: PASTEL.lilas.bg }]}>
+      <View style={[st.card, { borderLeftWidth: 3, borderLeftColor: PASTEL.lilas.fg }]}>
         <View style={[st.row, { justifyContent: 'space-between' }]}>
-          <Text style={[st.eyebrow, { color: PASTEL.lilas.fg }]}>🎯 Desafio do dia</Text>
+          <Text style={[st.eyebrow, { color: PASTEL.lilas.fg }]}>Desafio do dia</Text>
           <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted }}>{hoje.desafio ? 'feito!' : `acaba em ${24 - h}h`}</Text>
         </View>
-        <Text style={[st.grande, { marginTop: 6 }]}>{dEmoji} {dTxt}</Text>
+        <Text style={[st.grande, { marginTop: 6 }]}>{dTxt}</Text>
         {hoje.desafio ? (
-          <Text style={{ fontFamily: F.bodyMed, fontSize: 14, color: PASTEL.lilas.fg, marginTop: 10 }}>🏅 Desafio cumprido! +50 XP</Text>
+          <Text style={{ fontFamily: F.bodyMed, fontSize: 14, color: PASTEL.lilas.fg, marginTop: 10 }}>Desafio cumprido · +50 XP</Text>
         ) : (
           <Pressable onPress={() => { set('d-' + tk, 'desafio', true); success(); }} style={[st.btn, { backgroundColor: PASTEL.lilas.fg, marginTop: 12, alignSelf: 'flex-start', paddingHorizontal: 18 }]} accessibilityRole="button">
-            <Text style={[st.btnT, { color: '#fff' }]}>✅ Consegui!</Text>
+            <Text style={[st.btnT, { color: '#fff' }]}>Consegui</Text>
           </Pressable>
         )}
-        <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted, marginTop: 10 }}>5 desafios = selo 🧠 Mente afiada</Text>
+        <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted, marginTop: 10 }}>5 desafios = selo Mente afiada</Text>
       </View>
+      </>) : null}
 
-      {/* Anéis de hoje */}
-      <View style={st.card}>
-        <View style={[st.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
-          <View style={[st.row, { gap: 10, flexShrink: 1 }]}><Selo emoji="📊" tom="ceu" /><Text style={st.h2}>Hoje até agora</Text></View>
-          <Text style={st.muted}>toque para registrar</Text>
-        </View>
-        <View style={st.row}>
-          <Anel e="📚" v={`${hoje.estMin} min`} n="Estudo · meta 1h" pc={hoje.estMin / 60} cor={strong} onPress={() => router.navigate('/estudos')} />
-          <Anel e="📖" v={`${hoje.pags} pág.`} n="Leitura · meta 10" pc={hoje.pags / 10} cor="#A86C4B" onPress={() => router.navigate('/leitura')} />
-          <Anel e="✨" v={`${hoje.habs} de ${hs.length}`} n="Hábitos" pc={hs.length ? hoje.habs / hs.length : 0} cor="#66855F" onPress={() => router.navigate('/habitos')} />
-        </View>
-      </View>
-
+      {parte === 'jornada' ? (<>
       {/* Fechar o dia */}
       {!hoje.fechado ? (
         <Pressable onPress={() => router.push('/noite')} style={[st.card, st.row, { backgroundColor: noite ? '#2E3445' : C.surface }]} accessibilityRole="button">
-          <Text style={{ fontSize: 30 }}>🌙</Text>
+          <Selo icon="moon-outline" tom="ceu" size={40} />
           <View style={{ flex: 1 }}>
             <Text style={[st.h2, noite && { color: '#fff' }]}>Fechar o dia</Text>
             <Text style={[st.muted, noite && { color: '#E3E8F2' }]}>1 minuto · +20 XP e você já escolhe como amanhã começa</Text>
@@ -209,14 +202,14 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
         </Pressable>
       ) : (
         <View style={[st.card, st.row]}>
-          <Text style={{ fontSize: 26 }}>✅</Text>
-          <Text style={[st.t, { flex: 1 }]}>Dia fechado. Bom descanso! 😴</Text>
+          <Selo icon="checkmark-done-outline" tom="menta" size={40} />
+          <Text style={[st.t, { flex: 1 }]}>Dia fechado. Bom descanso.</Text>
         </View>
       )}
 
       {/* Resumo da semana (em destaque no domingo) */}
       <Pressable onPress={() => router.push('/semana-resumo')} style={[st.card, st.row, domingo && { borderWidth: 2, borderColor: strong }]} accessibilityRole="button">
-        <Text style={{ fontSize: 28 }}>🗓️</Text>
+        <Selo icon="calendar-clear-outline" tom="rosa" size={40} />
         <View style={{ flex: 1 }}>
           <Text style={st.h2}>Sua semana em um olhar</Text>
           <Text style={st.muted}>{domingo ? 'Chegou o domingo! Veja como foi 👀' : 'Estudo, leitura, humor e selos dos últimos 7 dias'}</Text>
@@ -281,32 +274,15 @@ export function Jogo({ strong, soft }: { strong: string; soft: string }) {
           )}
         </View>
       )}
+      </>) : null}
     </View>
-  );
-}
-
-function Anel({ e, v, n, pc, cor, onPress }: { e: string; v: string; n: string; pc: number; cor: string; onPress: () => void }) {
-  const r = 30, c = 2 * Math.PI * r;
-  const p = Math.max(0, Math.min(1, pc));
-  return (
-    <Pressable onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessibilityRole="button" accessibilityLabel={`${n}: ${v}`}>
-      <View style={{ width: 76, height: 76 }}>
-        <Svg width={76} height={76}>
-          <Circle cx={38} cy={38} r={r} stroke={C.hair} strokeWidth={7} fill="none" />
-          {p > 0 ? <Circle cx={38} cy={38} r={r} stroke={cor} strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 38 38)" /> : null}
-        </Svg>
-        <View style={StyleSheet.absoluteFill}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24 }}>{p >= 1 ? '🏆' : e}</Text></View></View>
-      </View>
-      <Text style={[st.t, { fontSize: 13 }]}>{v}</Text>
-      <Text style={st.mini}>{n}</Text>
-    </Pressable>
   );
 }
 
 const st = StyleSheet.create({
   fogo: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: FOGO_BG, borderRadius: 999, paddingHorizontal: 12, minHeight: 40 },
   fogoN: { fontFamily: F.bodySemi, fontSize: 16, color: FOGO_TX },
-  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 18, marginBottom: 14 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   nivelIc: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   h2: { fontFamily: F.title, fontSize: 21, color: C.ink },
@@ -323,9 +299,9 @@ const st = StyleSheet.create({
   humor: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: C.sand, borderWidth: 3, borderColor: 'transparent' },
   balao: { backgroundColor: C.bg, borderRadius: 14, padding: 12, marginTop: 12 },
   balaoT: { fontFamily: F.body, fontSize: 13, color: C.ink, lineHeight: 19 },
-  eyebrow: { fontFamily: F.bodySemi, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: C.ink },
-  pill: { fontFamily: F.bodySemi, fontSize: 12, backgroundColor: '#fff', color: '#2F2B27', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden' },
-  grande: { fontFamily: F.title, fontSize: 25, color: C.ink, marginTop: 10, lineHeight: 30 },
+  eyebrow: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: C.muted },
+  pill: { fontFamily: F.bodySemi, fontSize: 12, backgroundColor: C.surface, color: C.ink, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden' },
+  grande: { fontFamily: F.title, fontSize: 26, color: C.ink, marginTop: 8, lineHeight: 31 },
   btn: { minHeight: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   btnT: { fontFamily: F.bodySemi, fontSize: 15, color: '#fff' },
   jardim: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.sand, borderRadius: R.md, padding: 8, marginVertical: 12 },

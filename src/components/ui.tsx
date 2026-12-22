@@ -1,44 +1,58 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle, useWindowDimensions } from 'react-native';
+import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { C, F, PASTEL, R, SOMBRA, Tom } from '@/lib/theme';
+import { C, DARK, F, PASTEL, R, SOMBRA, Tom } from '@/lib/theme';
 import { useStore } from '@/lib/store';
 import { tap } from '@/lib/actions';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { DICAS } from '@/lib/dicas';
 import { Placar, TEM_PLACAR } from './Placar';
+import { ICONE_DE, tomDe } from '@/lib/icones';
 import { DEF_TABS, listOf, MOBILE_TABS, TAB_VIEWS } from '@/lib/prefs';
 import { useWide } from '@/lib/layout';
 
-/** Selinho redondo e colorido com o emoji (ou ícone) do cartão. */
-export function Selo({ emoji, icon, tom = 'areia', size = 34 }: { emoji?: string; icon?: any; tom?: Tom; size?: number }) {
-  const p = PASTEL[tom];
+export { ICONE_DE, tomDe };
+
+/** Emojis dos títulos de cartão: deixa cada parte reconhecível de longe. */
+const EMOJI: Record<string, string> = {
+  'Prioridades': '⭐', 'Tarefas': '✅', 'A fazer': '📝', 'Próximas tarefas': '⏭️', 'Prioridades da semana': '⭐', 'Metas e tarefas por dia': '🗒️',
+  '3 metas do mês': '🎯', 'Metas do mês': '🎯', 'Notas do mês': '📝', 'Hábitos do mês': '📅', 'Hábitos de hoje': '✨', 'Novo hábito': '🌱',
+  'Humor': '💭', 'Humor do mês': '💭', 'Humor da semana': '💭', 'Calendário das emoções': '🗓️', 'Emoções do mês': '💭', 'Sua flor do sentir': '🌸', 'Uma coisa boa de hoje': '💛',
+  'Água': '💧', 'Água por dia': '💧', 'Exercício': '👟', 'Alimentação': '🥗', 'Horários': '⏰', 'Registrar a noite': '🌙', 'Últimas 2 semanas': '📊',
+  'Contas a pagar': '🧾', 'Últimos lançamentos': '🧾', 'Entradas': '💵', 'Despesas fixas': '🏠', 'Despesas variáveis': '🛒', 'Parcelas': '💳', 'Outras despesas': '📦',
+  'Meta de economia': '🐷', 'Esperar 24h': '⏳', 'Saldo do mês': '💰', 'Saldo mês a mês': '📈', 'Gastos por categoria': '🍩', 'Dinheiro do mês': '💰',
+  'Revisar hoje': '🔁', 'Sua evolução': '📈', 'Horas por semana': '⏱️', 'Questões': '✍️', 'Data da prova': '📆', 'Como estudar sem desistir': '💡', 'Nova disciplina': '➕', 'Monte seu edital': '🧩',
+  'Lidos': '🏆', 'Suas leituras': '📚', 'Páginas por semana': '📖', 'Páginas acumuladas no ano': '📈', 'Quero ler': '🔖', 'Adicionar livro': '➕',
+  'Minha palavra para o ano': '✨', 'Em dezembro, quero estar…': '🎄', 'Áreas da vida': '🧭', 'Quero parar com algo': '🛑',
+  'Caixinhas': '🐷', 'Orçamento do mês': '🧮', 'Para onde foi o dinheiro': '🍩', 'Assinatura': '💳', 'Google Agenda': '📆', 'Senha': '🔒', 'Você': '🙂', 'Excluir minha conta': '🗑️',
+  'Hobbies que quero experimentar': '🎨', 'Meus hobbies': '🧶', 'Nova nota': '📝',
+  'Ferramentas': '🧰', 'Cópia de segurança': '💾', 'Aparência': '🎨', 'Cor do planner': '🎨', 'Abas': '📑', 'Tela de Início': '🏠', 'Atalhos do Início': '⚡', 'Abrir o app em': '🚪', 'Avisos': '🔔',
+};
+/** Emoji do título do cartão ('' quando não tem). */
+const emojiDe = (t?: string) => {
+  if (!t) return '';
+  const base = t.replace(/ \(\d+\)$/, '');
+  return EMOJI[t] || EMOJI[base] || (/^Livros terminados/.test(t) ? '🏆' : '');
+};
+/** Selo discreto do cartão: ícone de linha sobre um tom suave da categoria. */
+export function Selo({ emoji, icon, tom, size = 32 }: { emoji?: string; icon?: any; tom?: Tom; size?: number }) {
+  const t = tom ?? (emoji ? tomDe(emoji) : 'areia');
+  const p = PASTEL[t];
+  const nome = icon || (emoji ? ICONE_DE[emoji] : undefined);
   return (
-    <View style={[s.selo, { width: size, height: size, borderRadius: size * 0.36, backgroundColor: icon ? C.sand : p.bg }]} accessible={false}>
-      {emoji ? <Text style={{ fontSize: size * 0.5, lineHeight: size * 0.62 }}>{emoji}</Text> : icon ? <Ionicons name={icon} size={size * 0.48} color={C.accent} /> : null}
+    <View style={[s.selo, { width: size, height: size, borderRadius: size * 0.32, backgroundColor: p.bg }]} accessible={false}>
+      {nome ? <Ionicons name={nome as any} size={size * 0.5} color={p.fg} /> : emoji ? <Text style={{ fontSize: size * 0.48, lineHeight: size * 0.6 }}>{emoji}</Text> : null}
     </View>
   );
 }
 
 /** Título de cartão: selinho + nome. */
-const ICON_TITULO: Record<string, string> = {
-  'Prioridades': 'star-outline', 'Tarefas': 'checkmark-circle-outline', 'A fazer': 'list-outline',
-  'Próximas tarefas': 'calendar-clear-outline', 'Metas do mês': 'flag-outline', 'Hábitos de hoje': 'leaf-outline',
-  'Novo hábito': 'add-circle-outline', 'Humor': 'heart-outline', 'Humor do mês': 'heart-outline',
-  'Água': 'water-outline', 'Exercício': 'walk-outline', 'Alimentação': 'restaurant-outline',
-  'Contas a pagar': 'receipt-outline', 'Entradas': 'trending-up-outline', 'Despesas fixas': 'home-outline',
-  'Despesas variáveis': 'cart-outline', 'Parcelas': 'card-outline', 'Saldo do mês': 'wallet-outline',
-  'Gastos por categoria': 'pie-chart-outline', 'Dinheiro do mês': 'wallet-outline', 'Sua evolução': 'trending-up-outline',
-  'Lidos': 'book-outline', 'Suas leituras': 'book-outline', 'Questões': 'pencil-outline',
-  'Áreas da vida': 'compass-outline', 'Minha palavra para o ano': 'sparkles-outline',
-  'Google Agenda': 'calendar-outline', 'Aparência': 'color-palette-outline', 'Avisos': 'notifications-outline',
-};
-function TituloCartao({ title, icon }: { title: string; icon?: any; iconTom?: Tom }) {
-  const found = icon || ICON_TITULO[title] || 'bookmark-outline';
+function TituloCartao({ title, icon, iconTom }: { title: string; icon?: any; iconTom?: Tom }) {
+  const e = emojiDe(title);
   return (
     <View style={s.tituloRow}>
-      <Selo icon={found} size={32} />
+      {e ? <Selo emoji={e} tom={tomDe(e)} /> : icon ? <Selo icon={icon} tom={iconTom} /> : null}
       <Text style={[s.h2, { flexShrink: 1 }]}>{title}</Text>
     </View>
   );
@@ -62,7 +76,8 @@ function useTeclado(aoAbrir?: (altura: number) => void) {
   return h;
 }
 
-export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
+/** largo: página com mais espaço no computador (Início, Finanças), para duas colunas. */
+export function Screen({ children, scroll = true, largo = false }: { children: React.ReactNode; scroll?: boolean; largo?: boolean }) {
   // "Como preencher" entra logo depois do título da página, até a pessoa tocar em "Entendi"
   const path = usePathname();
   const { k: tk } = useGlobalSearchParams<{ k?: string }>();
@@ -73,8 +88,6 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
   // Teclado no celular: abre espaço embaixo e rola até o campo em que você está digitando
   const scrollRef = useRef<any>(null);
   const scrollY = useRef(0);
-  const viewport = useWindowDimensions();
-  const wide = viewport.width >= 900;
   const kb = useTeclado((altura) => {
     const campo = TextInput.State.currentlyFocusedInput() as any;
     if (!campo?.measureInWindow || !scrollRef.current) return;
@@ -94,9 +107,9 @@ export function Screen({ children, scroll = true }: { children: React.ReactNode;
     children = arr;
   }
   const body = scroll ? (
-    <ScrollView ref={scrollRef} contentContainerStyle={[s.scroll, { paddingHorizontal: wide ? 40 : 18, paddingTop: wide ? 32 : 18 }, kb ? { paddingBottom: kb + 40 } : null]} keyboardShouldPersistTaps="handled"
+    <ScrollView ref={scrollRef} contentContainerStyle={[s.scroll, kb ? { paddingBottom: kb + 40 } : null]} keyboardShouldPersistTaps="handled"
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32}>
-      <View style={[s.wrap, { maxWidth: wide ? 1180 : 780 }]}>{children}</View>
+      <View style={[s.wrap, largo && { maxWidth: 1120 }]}>{children}</View>
     </ScrollView>
   ) : (
     <View style={[s.wrap, { flex: 1, padding: 16 }]}>{children}</View>
@@ -151,17 +164,22 @@ export function H1({ children, sub, color }: { children: React.ReactNode; sub?: 
     <View style={{ marginBottom: 18 }}>
       <VoltarMais />
       {sub ? <Text style={[s.eyebrow, color ? { color } : null]}>{sub}</Text> : null}
-      <View style={s.h1Row}>
-        <Text style={[s.h1, { flexShrink: 1 }]}>{children}</Text>
-      </View>
+      <Text style={s.h1}>{children}</Text>
     </View>
   );
 }
 
-export function Card({ title, children, style, right, tint }: { title?: string; children: React.ReactNode; style?: ViewStyle; right?: React.ReactNode; tint?: string }) {
-  const compact = useWindowDimensions().width < 600;
+/**
+ * Cartão com três pesos visuais:
+ *  normal   branco com borda fina (o padrão)
+ *  destaque grafite, para o que mais importa na tela
+ *  discreto sem fundo, para informação complementar
+ */
+export function Card({ title, children, style, right, tint, nivel = 'normal' }: {
+  title?: string; children: React.ReactNode; style?: ViewStyle; right?: React.ReactNode; tint?: string; nivel?: 'normal' | 'destaque' | 'discreto';
+}) {
   return (
-    <View style={[s.card, { padding: compact ? 16 : 22, borderRadius: compact ? 18 : 22 }, tint ? { borderTopColor: tint, borderTopWidth: 3 } : null, style]}>
+    <View style={[s.card, nivel === 'destaque' && s.cardDestaque, nivel === 'discreto' && s.cardDiscreto, tint ? { borderTopColor: tint, borderTopWidth: 3 } : null, style]}>
       {title ? (
         <View style={s.cardHead}>
           <TituloCartao title={title} />
@@ -195,17 +213,16 @@ export const escondido = (oc: Record<string, any>, id: string) => (oc[id] === un
 export function Fold({ id, title, summary, children, right, icon, color = C.muted, startClosed = false }: {
   id: string; title: string; summary?: string; children: React.ReactNode; right?: React.ReactNode; icon?: any; color?: string; startClosed?: boolean;
 }) {
-  const compact = useWindowDimensions().width < 600;
   const saved = useStore((st) => st.get('t-cfg', `app.fechados.${id}`));
   const set = useStore((st) => st.set);
   const closed = saved == null ? startClosed : !!saved;
   const hidden = escondido(useStore((st) => st.docs['t-cfg']?.app?.ocultos) || {}, id);
   if (hidden) return null; // a pessoa escolheu esconder este cartão
   return (
-    <View style={[s.card, { padding: compact ? 16 : 22, borderRadius: compact ? 18 : 22 }, closed && s.cardClosed]}>
+    <View style={[s.card, closed && s.cardClosed]}>
       <Pressable onPress={() => set('t-cfg', `app.fechados.${id}`, !closed)} accessibilityRole="button" accessibilityState={{ expanded: !closed }}
         accessibilityLabel={`${title}${closed ? ', fechado' : ''}`} hitSlop={6} style={[s.foldHead, !closed && { marginBottom: 14 }]}>
-        <Selo icon={icon || ICON_TITULO[title] || 'bookmark-outline'} size={32} />
+        {emojiDe(title) ? <Selo emoji={emojiDe(title)} tom={tomDe(emojiDe(title))} /> : icon ? <Selo icon={icon} /> : null}
         <View style={{ flex: 1 }}>
           <Text style={s.h2}>{title}</Text>
           {closed && summary ? <Text style={s.foldSum} numberOfLines={1}>{summary}</Text> : null}
@@ -262,7 +279,7 @@ export function Check({ on, onPress, color = C.ink, label }: { on: boolean; onPr
   return (
     <Pressable onPress={press} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
       <Animated.View style={[s.check, { borderColor: color, transform: [{ scale }] }, on && { backgroundColor: color }]}>
-        {on ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}
+        {on ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
       </Animated.View>
     </Pressable>
   );
@@ -273,6 +290,13 @@ export function DocCheck({ doc, path, color, label }: { doc: string; path: strin
   const on = !!useStore((st) => st.get(doc, path));
   const set = useStore((st) => st.set);
   return <Check on={on} onPress={() => set(doc, path, !on)} color={color} label={label} />;
+}
+
+/** Texto branco em botão escuro e grafite em botão claro (no modo escuro os botões ficam mais claros). */
+function textoSobre(cor: string) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(cor)) return '#fff';
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#1F1E1B' : '#fff'; // 0,18: ponto em que o branco deixa de passar de 4,5:1
 }
 
 export function Btn({ title, onPress, kind = 'solid', icon, color = C.ink, disabled, style }: {
@@ -287,8 +311,8 @@ export function Btn({ title, onPress, kind = 'solid', icon, color = C.ink, disab
         (pressed || disabled) && { opacity: 0.6 },
         style,
       ]}>
-      {icon ? <Ionicons name={icon} size={16} color={solid ? '#fff' : color} /> : null}
-      <Text style={[s.btnT, { color: solid ? '#fff' : color }]}>{title}</Text>
+      {icon ? <Ionicons name={icon} size={16} color={solid ? textoSobre(color) : color} /> : null}
+      <Text style={[s.btnT, { color: solid ? textoSobre(color) : color }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -325,20 +349,22 @@ export const s = StyleSheet.create({
   voltar: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 8, minHeight: 28 },
   voltarT: { fontFamily: F.bodyMed, fontSize: 14, color: C.muted },
   safe: { flex: 1, backgroundColor: C.bg },
-  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 120 }, // espaço para o botão +
-  wrap: { width: '100%', maxWidth: 1080, alignSelf: 'center' },
-  eyebrow: { fontFamily: F.body, fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', color: C.muted, marginBottom: 4 },
-  h1: { fontFamily: F.title, fontSize: 42, color: C.ink, lineHeight: 48, letterSpacing: -0.7 },
-  h2: { fontFamily: F.title, fontSize: 22, color: C.ink, letterSpacing: -0.25 },
+  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 120 }, // espaço para o botão +
+  wrap: { width: '100%', maxWidth: 780, alignSelf: 'center' },
+  eyebrow: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted, marginBottom: 6 },
+  h1: { fontFamily: F.title, fontSize: 36, color: C.ink, lineHeight: 42, letterSpacing: -0.4 },
+  h2: { fontFamily: F.title, fontSize: 20, color: C.ink, letterSpacing: -0.1 },
   t: { fontFamily: F.body, fontSize: 15, color: C.ink, lineHeight: 21 },
   num: { fontVariant: ['tabular-nums'] },
   // cartões sem borda nem sombra: só o branco sobre o creme
   // cartão branco, bem arredondado, com uma sombra quente quase invisível
-  card: { ...SOMBRA, backgroundColor: C.surface, borderWidth: 1, borderColor: C.hair, borderRadius: 22, padding: 22, marginBottom: 18 },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 14 },
+  cardDestaque: { backgroundColor: DARK ? '#2D2B28' : C.ink, borderColor: DARK ? '#3A3733' : C.ink },
+  cardDiscreto: { backgroundColor: 'transparent', shadowOpacity: 0, borderColor: C.line, borderStyle: 'dashed' },
   selo: { alignItems: 'center', justifyContent: 'center' },
-  tituloRow: { flexDirection: 'row', alignItems: 'center', gap: 11, flexShrink: 1 },
+  tituloRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   h1Row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dica: { backgroundColor: PASTEL.ceu.bg, borderRadius: R.lg, padding: 18, marginBottom: 14 },
+  dica: { backgroundColor: DARK ? '#24231F' : '#F1EDE6', borderRadius: R.lg, padding: 18, marginBottom: 14, borderLeftWidth: 3, borderLeftColor: C.accent },
   dicaO: { fontFamily: F.bodyMed, fontSize: 14, color: C.ink, lineHeight: 20 },
   dicaEx: { fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 19, fontStyle: 'italic' },
   dicaBtn: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: C.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
@@ -347,15 +373,16 @@ export const s = StyleSheet.create({
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 30 },
   foldIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   foldSum: { fontFamily: F.body, fontSize: 13, color: C.muted, marginTop: 2 },
-  section: { marginTop: 26, marginBottom: 14, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  section: { marginTop: 22, marginBottom: 12, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
   sectionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent },
   sectionT: { fontFamily: F.bodySemi, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted },
   sectionLine: { flex: 1, height: 1, backgroundColor: C.line },
-  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  input: { fontFamily: F.body, fontSize: 15, color: C.ink, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10, minHeight: 44, flex: 1 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  input: { fontFamily: F.body, fontSize: 15, color: C.ink, borderBottomWidth: 1, borderBottomColor: C.hair, paddingVertical: 9, minHeight: 42, flex: 1 },
   multi: { minHeight: 84, textAlignVertical: 'top', borderWidth: 0, borderRadius: R.md, padding: 12, backgroundColor: C.field, lineHeight: 22 },
-  check: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  btn: { flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', borderRadius: 14, paddingHorizontal: 18, minHeight: 44 },
+  // caixa de concluir maior (26 px), mais fácil de acertar com o dedo
+  check: { width: 26, height: 26, borderRadius: 8, borderWidth: 1.8, alignItems: 'center', justifyContent: 'center' },
+  btn: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 999, paddingHorizontal: 18, minHeight: 42 },
   btnT: { fontFamily: F.bodyMed, fontSize: 14 },
   iconBtn: { padding: 6, minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },

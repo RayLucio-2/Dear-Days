@@ -389,3 +389,14 @@ Para ligar:
 Opcional: o segredo `GEMINI_MODEL` troca o modelo (o padrão é `gemini-flash-lite-latest`, o mais barato e rápido). Se o Gemini responder que o modelo não existe, cadastre um que apareça no AI Studio, por exemplo `gemini-flash-latest`.
 
 No plano grátis o Gemini tem limite de pedidos por minuto; se aparecer "pediu uma pausa", espere um minuto. A chave nunca vai para o app: fica só no Supabase.
+
+## 8. Visual (Dear Days rosé)
+
+- Paleta em `src/lib/theme.ts`: fundo blush `#FAF1EC`, cartões `#FFFDFB`, marrom `#3A2E2A`, caramelo `#97603F`, e sálvia, rosa, lavanda, azul e dourado nos detalhes (`PASTEL` e `BARRAS`).
+- Fontes: EB Garamond nos títulos e IBM Plex Sans nos textos.
+- Menu lateral (computador) com logo de lótus, perfil e convite Premium: `src/components/Sidebar.tsx` e `src/components/Logo.tsx`.
+- Painel do Início e partes do Dia (progresso, data e clima, agenda em linha do tempo, tarefas prioritárias, hábitos, finanças, estudos, frase): `src/components/Painel.tsx`.
+- Ilustrações em `assets/ilustracoes/` (`folhas.png`, `xicara.png`). Para trocar, salve um PNG com fundo transparente com o mesmo nome.
+- Prioridade nas tarefas (Alta, Média, Baixa): abra a tarefa e escolha em "Prioridade".
+- Clima: escreva sua cidade em Personalização > Você. Usa o Open-Meteo, sem chave.
+- Seu nome no "Olá, …!": Personalização > Você.

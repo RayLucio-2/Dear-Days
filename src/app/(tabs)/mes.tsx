@@ -5,11 +5,9 @@ import { DIAS, fromKey, holiday, key, mkey, today } from '@/lib/dates';
 import { dayInfo, MOODC, monthColor } from '@/lib/planner';
 import { Card, DocCheck, Field, Fold, Row, Screen, T } from '@/components/ui';
 import { MonthNav } from '@/components/MonthNav';
-import { useWide } from '@/lib/layout';
 import { C, F } from '@/lib/theme';
 
 export default function Mes() {
-  const wide = useWide();
   const cur = useStore((s) => s.cur);
   const docs = useStore((s) => s.docs);
   const setCur = useStore((s) => s.setCur);
@@ -51,25 +49,23 @@ export default function Mes() {
         <T muted small style={{ marginTop: 8, paddingHorizontal: 4 }}>Toque em um dia para abrir a página dele.</T>
       </Card>
 
-      <View style={wide ? st.cols : undefined}>
-        <Card title="3 metas do mês" style={wide ? { flex: 1 } : undefined}>
-          {[0, 1, 2].map((i) => (
-            <Row key={i} style={st.line}>
-              <DocCheck doc={id} path={`metas.${i}.ok`} color={strong} label="Meta concluída" />
-              <Field doc={id} path={`metas.${i}.t`} placeholder={i === 0 ? 'O que quero conquistar este mês' : ''} style={{ borderBottomWidth: 0 }} />
-            </Row>
-          ))}
-        </Card>
+      <Card title="3 metas do mês">
+        {[0, 1, 2].map((i) => (
+          <Row key={i} style={st.line}>
+            <DocCheck doc={id} path={`metas.${i}.ok`} color={strong} label="Meta concluída" />
+            <Field doc={id} path={`metas.${i}.t`} placeholder={i === 0 ? 'O que quero conquistar este mês' : ''} style={{ borderBottomWidth: 0 }} />
+          </Row>
+        ))}
+      </Card>
 
-        <Card title="Prioridades" style={wide ? { flex: 1 } : undefined}>
-          {[0, 1, 2, 3].map((i) => (
-            <Row key={i}>
-              <Text style={[st.n, { color: strong }]}>{i + 1}</Text>
-              <Field doc={id} path={`prios.${i}`} placeholder={i === 0 ? 'O que vem primeiro' : ''} />
-            </Row>
-          ))}
-        </Card>
-      </View>
+      <Card title="Prioridades">
+        {[0, 1, 2, 3].map((i) => (
+          <Row key={i}>
+            <Text style={[st.n, { color: strong }]}>{i + 1}</Text>
+            <Field doc={id} path={`prios.${i}`} placeholder={i === 0 ? 'O que vem primeiro' : ''} />
+          </Row>
+        ))}
+      </Card>
 
       <Fold id="mes-notas" title="Notas do mês" icon="document-text-outline" color={strong} summary={docs[id]?.notes ? String(docs[id].notes) : "ideias, lembretes, datas"}>
         <Field doc={id} path="notes" multiline placeholder="Ideias, lembretes, datas" style={{ minHeight: 160 }} />
@@ -79,13 +75,12 @@ export default function Mes() {
 }
 
 const st = StyleSheet.create({
-  cols: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   h: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: F.bodyMed, fontSize: 11, color: C.muted, textTransform: 'uppercase', paddingVertical: 6 },
   cell: { width: `${100 / 7}%`, aspectRatio: 0.9, padding: 2 },
-  day: { borderRadius: 12, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', paddingTop: 8 },
+  day: { borderRadius: 10, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', paddingTop: 6 },
   dn: { fontFamily: F.title, fontSize: 18, color: C.ink },
-  past: { color: C.faint, textDecorationLine: 'line-through' },
+  past: { color: C.faint },
   ind: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   cnt: { fontFamily: F.body, fontSize: 10, color: C.muted },

@@ -8,7 +8,7 @@ import { useWide } from '@/lib/layout';
 import {
   CUSTOM_SWATCHES, DEF_FAV, DEF_HOME, REPETE_DIA, DEF_TABS, FAV_VIEWS, HOME_BLOCKS, isHex, listOf, MAX_FAV, MOBILE_TABS, START_OPTS, TAB_VIEWS, THEMES,
 } from '@/lib/prefs';
-import { Btn, Card, H1, IconBtn, Row, Screen, T } from '@/components/ui';
+import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R, setTema, Tema, TEMA } from '@/lib/theme';
 
 /** Personalizar: cor, abas, tela de Início, atalhos e a tela que abre primeiro. Fica em t-cfg (vale no site e no app). */
@@ -18,7 +18,7 @@ export default function Personalizar() {
   const jogoOn = useStore((s) => s.docs['t-cfg']?.app?.jogo) !== false;
   const wide = useWide();
   const [, strong] = monthColor(today());
-  const th = cfg.theme || 'mes';
+  const th = cfg.theme || 'dear';
   const [hex, setHex] = useState(isHex(cfg.custom) ? cfg.custom : '#8A6579');
   const [msg, setMsg] = useState('');
   const half = { width: wide ? ('49%' as const) : ('100%' as const) };
@@ -81,6 +81,13 @@ export default function Personalizar() {
             </Row>
           </Row>
           <T muted small style={{ marginTop: 10 }}>&quot;Cor de cada mês&quot; troca a cor sozinha a cada mês. As outras deixam o planner sempre na mesma cor.</T>
+        </Card>
+
+        <Card title="Você" style={half}>
+          <T muted small style={{ marginBottom: 6 }}>Como quer ser chamada no Início (ex.: “Olá, Rayane!”).</T>
+          <Field doc="t-cfg" path="app.nome" placeholder="Seu nome" />
+          <T muted small style={{ marginTop: 12, marginBottom: 6 }}>Cidade para mostrar o clima do dia no topo do Início e do Dia. Só o nome da cidade é enviado ao serviço de clima (Open-Meteo).</T>
+          <Field doc="t-cfg" path="app.cidade" placeholder="ex.: Goiânia" />
         </Card>
 
         <Card title="Abrir o app em" style={half}>

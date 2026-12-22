@@ -10,18 +10,18 @@ import { useStore } from '@/lib/store';
 import { fromKey, key, mkey, today } from '@/lib/dates';
 import { brl, num, toBR } from '@/lib/money';
 import { endLabel, finSums, FIXAS, monthColor, oxList, parcList, parcOf, uid, VARIA } from '@/lib/planner';
-import { Btn, Card, DocCheck, Field, Fold, IconBtn, Row, Screen, T, Total, s as ui } from '@/components/ui';
-import { MonthNav } from '@/components/MonthNav';
-import { C, F, R } from '@/lib/theme';
+import { Btn, Card, DocCheck, Field, Fold, IconBtn, Row, Screen, Section, T, Total, s as ui } from '@/components/ui';
 import { useWide } from '@/lib/layout';
+import { MonthNav } from '@/components/MonthNav';
+import { C, DARK, F, R } from '@/lib/theme';
 
 export default function Financas() {
-  const wide = useWide();
   const cur = useStore((s) => s.cur);
   const docs = useStore((s) => s.docs);
   const d = fromKey(cur);
   const id = 'f-' + mkey(d);
   const S = finSums(docs, d);
+  const wide = useWide();
   const [, strong] = monthColor(d);
   const pend = pendentes(docs, d);
   const falta = pend.reduce((t, x) => t + x.v, 0);
@@ -50,26 +50,23 @@ export default function Financas() {
   }, [auto, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Screen>
+    <Screen largo>
       <MonthNav eyebrow="Finanças" />
       <T muted small style={{ marginTop: -8, marginBottom: 12 }}>Digite os valores com vírgula, como 1.250,90.</T>
 
-      <View style={wide ? st.overview : undefined}>
-        <View style={[st.hero, wide && { flex: 1.25, justifyContent: 'center', minHeight: 166 }]}>
-          <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
-          <Text style={[st.heroV, S.bal < 0 && { color: C.danger }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
-          <T muted small>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</T>
-          {guardado > 0 ? <T muted small>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</T> : null}
-        </View>
-
-        <View style={[st.tiles, wide && { flex: 1, flexDirection: 'column', marginBottom: 10 }]}>
-          <View style={[st.tile, wide && { flex: 1 }]}>
-            <Row style={{ gap: 6 }}><Ionicons name="arrow-down-circle" size={18} color={C.ok} /><Text style={st.tileL}>Entrou no mês</Text></Row>
-            <Text style={[st.tileV, { color: C.ok }]} numberOfLines={1} adjustsFontSizeToFit>{brl(S.inc)}</Text>
+      <View style={st.hero}>
+        <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
+        <Text style={[st.heroV, S.bal < 0 && { color: '#E7A9A9' }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
+        <Text style={st.heroS}>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</Text>
+        {guardado > 0 ? <Text style={st.heroS}>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</Text> : null}
+        <View style={st.heroTiles}>
+          <View style={st.heroTile}>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-down-circle-outline" size={16} color="#A9C9AE" /><Text style={st.heroTileL}>Entrou</Text></Row>
+            <Text style={st.heroTileV} numberOfLines={1} adjustsFontSizeToFit>{brl(S.inc)}</Text>
           </View>
-          <View style={[st.tile, wide && { flex: 1 }]}>
-            <Row style={{ gap: 6 }}><Ionicons name="arrow-up-circle" size={18} color={strong} /><Text style={st.tileL}>Saiu no mês</Text></Row>
-            <Text style={st.tileV} numberOfLines={1} adjustsFontSizeToFit>{brl(saiu)}</Text>
+          <View style={st.heroTile}>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-up-circle-outline" size={16} color="#D9C3A5" /><Text style={st.heroTileL}>Saiu</Text></Row>
+            <Text style={st.heroTileV} numberOfLines={1} adjustsFontSizeToFit>{brl(saiu)}</Text>
           </View>
         </View>
       </View>
@@ -82,6 +79,9 @@ export default function Financas() {
 
       <RepetirMes d={d} strong={strong} />
 
+      {(() => {
+        const colA = (<>
+          <Section title="Agora" />
       {pend.length ? (
         <Card title="Contas a pagar" right={pend.length > 4 ? <Btn kind="link" title={todas ? 'ver menos' : `ver todas (${pend.length})`} color={C.accent} onPress={() => setTodas(!todas)} /> : undefined}>
           {(todas ? pend : pend.slice(0, 4)).map((x) => {
@@ -104,6 +104,9 @@ export default function Financas() {
 
       <Orcamento d={d} strong={strong} />
 
+          <Section title="Para onde foi" />
+      <ParaOnde d={d} strong={strong} />
+
       {hist.length ? (
         <Card title="Últimos lançamentos" right={hist.length > 5 ? <Btn kind="link" title={verHist ? 'ver menos' : `ver todos (${hist.length})`} color={C.accent} onPress={() => setVerHist(!verHist)} /> : undefined}>
           {(verHist ? hist : hist.slice(0, 5)).map((x, i) => (
@@ -123,10 +126,9 @@ export default function Financas() {
         </Card>
       ) : null}
 
-      <ParaOnde d={d} strong={strong} />
-
-      <Lancar tipo={aberto} dia={diaLanc} strong={strong} onClose={fechar} />
-
+        </>);
+        const colB = (<>
+          <Section title="Lançar e planejar" />
       <Fold id="fin-inc" title="Entradas" icon="arrow-down-circle-outline" color={C.ok} summary={brl(S.inc)}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <Row key={i}>
@@ -163,6 +165,7 @@ export default function Financas() {
       <Parcelas id={id} d={d} strong={strong} />
       <Outras id={id} d={d} strong={strong} />
       <Espera strong={strong} />
+          <Section title="Guardar" />
       <Caixinhas d={d} strong={strong} metaMes={S.save} />
 
       <Fold id="fin-meta" title="Meta de economia" icon="flag-outline" color={C.ok} summary={S.goal ? `quero juntar ${brl(S.goal)}` : "para que quer juntar?"}>
@@ -174,6 +177,12 @@ export default function Financas() {
         {S.save ? <T muted small style={{ marginTop: 8 }}>{S.bal >= S.save ? 'O saldo do mês cobre o valor que você quer guardar.' : `Faltam ${brl(S.save - Math.max(S.bal, 0))} no saldo para guardar o valor do mês.`}</T> : null}
         {S.save && guardado ? <T muted small>Nas caixinhas, já guardou {brl(guardado)} de {brl(S.save)} este mês.</T> : null}
       </Fold>
+        </>);
+        return wide ? <View style={st.cols}><View style={st.col}>{colA}</View><View style={st.col}>{colB}</View></View> : <>{colA}{colB}</>;
+      })()}
+
+      <Lancar tipo={aberto} dia={diaLanc} strong={strong} onClose={fechar} />
+
     </Screen>
   );
 }
@@ -410,17 +419,24 @@ function Espera({ strong }: { strong: string }) {
 }
 
 const st = StyleSheet.create({
-  overview: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
-  hero: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.hair, borderRadius: 20, padding: 20, marginBottom: 10, gap: 3 },
-  heroL: { fontFamily: F.body, fontSize: 14, color: C.muted },
-  heroV: { fontFamily: F.title, fontSize: 40, color: C.ink, fontVariant: ['tabular-nums'] },
+  // saldo em destaque: cartão grafite
+  hero: { backgroundColor: DARK ? '#2A2825' : '#373630', borderRadius: 24, padding: 22, marginBottom: 14, gap: 2 },
+  heroL: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#BDB6AA' },
+  heroV: { fontFamily: F.title, fontSize: 46, color: '#F8F6F1', fontVariant: ['tabular-nums'], marginTop: 4 },
+  heroS: { fontFamily: F.body, fontSize: 13, color: '#BDB6AA', lineHeight: 19 },
+  heroTiles: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  heroTile: { flex: 1, minWidth: 0, backgroundColor: DARK ? '#32302C' : '#42413A', borderRadius: 14, padding: 12, gap: 4 },
+  heroTileL: { fontFamily: F.body, fontSize: 12, color: '#BDB6AA' },
+  heroTileV: { fontFamily: F.bodySemi, fontSize: 18, color: '#F8F6F1', fontVariant: ['tabular-nums'] },
+  cols: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  col: { flex: 1, minWidth: 0 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(47,43,39,0.35)' },
   sheet: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28, gap: 12, width: '100%', maxWidth: 640, alignSelf: 'center' },
   sheetH: { fontFamily: F.title, fontSize: 24, color: C.ink },
   chip: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', backgroundColor: C.bg },
   chipT: { fontFamily: F.body, fontSize: 13, color: C.ink },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
-  tile: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.surface, borderWidth: 1, borderColor: C.hair, borderRadius: 18, padding: 16, gap: 5 },
+  tile: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.surface, borderRadius: R.md, padding: 14, gap: 4 },
   tileL: { fontFamily: F.body, fontSize: 12, color: C.muted },
   tileV: { fontFamily: F.bodySemi, fontSize: 20, color: C.ink, marginTop: 2, fontVariant: ['tabular-nums'] },
   track: { height: 10, backgroundColor: C.sand, borderRadius: 5, marginTop: 4, overflow: 'hidden' },

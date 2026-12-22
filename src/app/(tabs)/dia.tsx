@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Agenda, Anel, diaSemana, fraseDoDia, ILUSTRA } from '@/components/Painel';
+import { useWide } from '@/lib/layout';
 import { useDoc, useStore } from '@/lib/store';
-import { addDays, DIASL, fromKey, holiday, key, MESES, minutes, pad, today } from '@/lib/dates';
+import { addDays, fromKey, holiday, key, MESES, minutes, pad, today } from '@/lib/dates';
 import { CATS, CATSTRONG, dayInfo, dayQueue, FOOD, habits, MOODN, monthColor, Rule, rulesFor, Task, uid } from '@/lib/planner';
-import { Btn, DocCheck, escondido, Field, Fold, IconBtn, Row, Screen, Section, T, s as ui } from '@/components/ui';
+import { Btn, DocCheck, escondido, Field, Fold, IconBtn, Row, Screen, Section, T } from '@/components/ui';
 import { DayNav } from '@/components/DayNav';
 import { EnergyPicker, Focus } from '@/components/Focus';
 import { Routine } from '@/components/Routine';
@@ -13,10 +15,9 @@ import { moveAll, pendingIdx } from '@/lib/actions';
 import { CalEvent, downloadIcs } from '@/lib/gcal';
 import { AgendaDia } from '@/components/AgendaDia';
 import { Exercicio, resumoEx } from '@/components/Exercicio';
-import Svg, { Circle } from 'react-native-svg';
 import { RuleItem, TaskItem } from '@/components/TaskItem';
 import { Cup, Face } from '@/components/art';
-import { C, F, R } from '@/lib/theme';
+import { C, DARK, F, R, SOMBRA } from '@/lib/theme';
 
 export default function Dia() {
   const cur = useStore((s) => s.cur);
@@ -30,6 +31,7 @@ export default function Dia() {
   const fer = holiday(d);
   const isToday = cur === key(today());
   const foco = !!docs['t-cfg']?.app?.foco;
+  const wide = useWide();
   const info = dayInfo(docs, d);
 
   const water = Number(doc.water || 0);
@@ -38,14 +40,16 @@ export default function Dia() {
   const foodN = FOOD.filter(([k]) => String(doc.food?.[k] || '').trim()).length;
 
   return (
-    <Screen>
+    <Screen largo>
       <View style={st.head}>
         <View style={{ flex: 1 }}>
-          <Text style={[ui.eyebrow, { color: strong }]}>{DIASL[d.getDay()]}{fer ? ` · ${fer}` : ''}</Text>
-          <Text style={ui.h1}>
-            {pad(d.getDate())} <Text style={st.headSub}>de {MESES[d.getMonth()].toLowerCase()}</Text>
-          </Text>
+          <Text style={st.titulo}>Meu Dia</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+            <Ionicons name="calendar-outline" size={18} color={C.ink} />
+            <Text style={st.dataExt}>{diaSemana(d)}, {pad(d.getDate())} de {MESES[d.getMonth()]} de {d.getFullYear()}{fer ? ` · ${fer}` : ''}</Text>
+          </View>
         </View>
+        {wide ? <Text style={st.voce}>Você consegue! <Ionicons name="heart-outline" size={24} color={C.ink} /></Text> : null}
         <IconBtn icon="chevron-back" label="Dia anterior" onPress={() => setCur(key(addDays(d, -1)))} />
         {!isToday ? <Btn kind="soft" title="Hoje" onPress={() => setCur(key(today()))} style={{ minHeight: 34, paddingHorizontal: 12 }} /> : null}
         <IconBtn icon="chevron-forward" label="Próximo dia" onPress={() => setCur(key(addDays(d, 1)))} />
@@ -69,20 +73,36 @@ export default function Dia() {
         <Focus d={d} strong={strong} soft={soft} onExit={() => set('t-cfg', 'app.foco', false)} />
       ) : (
         <>
-          <View style={[st.summary, { backgroundColor: soft }]}>
-            <Ring pct={info.total ? info.done / info.total : 0} color={strong} />
-            <View style={{ flex: 1 }}>
-              <Text style={st.sumN}>{info.done}<Text style={st.sumOf}>/{info.total}</Text></Text>
-              <Text style={st.sumL}>{!info.total ? 'nada planejado ainda' : info.done === info.total ? 'tudo feito, que bom' : info.done ? 'feitas hoje' : 'tudo bem, comece por uma'}</Text>
-              <View style={{ marginTop: 6 }}><EnergyPicker id={id} value={doc.energia} color={strong} /></View>
+          <View style={wide ? st.cols : null}>
+            <View style={[st.card, st.resumo, wide && { flex: 2.2 }]}>
+              <Anel pc={info.total ? info.done / info.total : 0} size={120} />
+              <View style={{ flex: 1, minWidth: 190, gap: 6 }}>
+                <Text style={st.resT}>{!info.total ? 'Seu dia está em branco' : info.done === info.total ? 'Tudo feito. Que orgulho!' : info.done / info.total >= 0.6 ? 'Seu dia está indo muito bem!' : info.done ? 'Bom começo, continue assim!' : 'Tudo bem, comece por uma'}</Text>
+                <Text style={st.resS}>{info.total ? `Você já concluiu ${info.done} de ${info.total} tarefas.` : 'Anote até 3 prioridades e as tarefas de hoje.'}</Text>
+                <View style={st.trilho}><View style={[st.enche, { width: `${info.total ? (info.done / info.total) * 100 : 0}%` }]} /></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6, flexWrap: 'wrap' }}>
+                  <EnergyPicker id={id} value={doc.energia} color={strong} />
+                  <Text style={st.sumMini}><Ionicons name="water-outline" size={13} /> {water}/8{info.mood ? `  ·  ${MOODN[info.mood - 1]}` : ''}</Text>
+                </View>
+              </View>
+              {wide ? (
+                <Pressable onPress={() => router.push('/semana-resumo')} style={st.verRes} accessibilityRole="button">
+                  <Text style={st.verResT}>Ver resumo</Text><Ionicons name="arrow-forward" size={15} color={C.ink} />
+                </Pressable>
+              ) : null}
             </View>
-            <View style={st.sumSide}>
-              <Text style={st.sumMini}><Ionicons name="water-outline" size={13} /> {water}/8</Text>
-              {info.mood ? <Text style={st.sumMini}>{MOODN[info.mood - 1]}</Text> : null}
+            <View style={[st.card, st.fraseC, wide && { flex: 1 }]}>
+              <Text style={st.aspas}>“</Text>
+              <Text style={st.fraseT}>{fraseDoDia(d)}</Text>
+              <Ionicons name="heart-outline" size={20} color={C.ink} style={{ marginTop: 8, marginLeft: 6 }} />
+              <Image source={ILUSTRA.xicara} style={st.fraseImg} resizeMode="contain" accessibilityIgnoresInvertColors />
             </View>
           </View>
           {isToday ? <Yesterday today={cur} color={strong} /> : null}
 
+          <View style={wide ? st.cols : null}>
+          {wide ? <View style={{ flex: 1, minWidth: 0 }}><Section title="Agenda" color={strong} /><Agenda dia={d} /></View> : null}
+          <View style={wide ? { flex: 1.25, minWidth: 0 } : null}>
           <Section title="Agora" color={strong} />
           <Fold id="dia-prio" title="Prioridades" icon="star-outline" color={strong} summary={metasN.length ? `${metasOk} de ${metasN.length} feitas` : 'até 3 coisas importantes'}>
             {[0, 1, 2].map((i) => (
@@ -94,6 +114,9 @@ export default function Dia() {
             ))}
           </Fold>
           <Tasks id={id} d={d} strong={strong} />
+          </View>
+          </View>
+          {!wide ? <Agenda dia={d} /> : null}
           <HabitsToday d={d} />
           <Routine kind="manha" dayId={id} color={strong} />
           <Routine kind="noite" dayId={id} color={strong} />
@@ -140,18 +163,6 @@ export default function Dia() {
         </>
       )}
     </Screen>
-  );
-}
-
-/** Anel de progresso do dia. */
-function Ring({ pct, color }: { pct: number; color: string }) {
-  const r = 24, c = 2 * Math.PI * r;
-  return (
-    <Svg width={60} height={60} style={{ marginRight: 14 }}>
-      <Circle cx={30} cy={30} r={r} stroke="rgba(255,255,255,0.7)" strokeWidth={7} fill="none" />
-      <Circle cx={30} cy={30} r={r} stroke={color} strokeWidth={7} fill="none" strokeLinecap="round"
-        strokeDasharray={`${c} ${c}`} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 30 30)" />
-    </Svg>
   );
 }
 
@@ -253,6 +264,7 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
   const skipped = rulesFor(docs, d).filter((r) => doc.rs?.[r.id]).length;
   const items = dayQueue(docs, d).filter((x) => x.kind !== 'meta');
   const visible = items;
+  const comHorario = items.some((x) => periodoDe(x) !== 'sem');
   const doneN = items.filter((x) => x.ok && (x.kind !== 'task' || String(x.task.t || '').trim())).length;
   const totalN = items.filter((x) => x.kind !== 'task' || String(x.task.t || '').trim()).length;
 
@@ -284,13 +296,17 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
     <Fold id="dia-tarefas" title="Tarefas" icon="checkbox-outline" color={strong} summary={totalN ? `${doneN} de ${totalN} feitas` : 'nenhuma tarefa'}>
       <AgendaDia id={id} strong={strong} />
       {!visible.length ? <T muted style={{ marginBottom: 10 }}>Nenhuma tarefa ainda. Toque em adicionar e, se for grande, quebre em subtarefas.</T> : null}
-      {visible.map((x) =>
-        x.kind === 'task' ? (
+      {visible.map((x, k) => {
+        // separa o dia em manhã, tarde e noite (só quando alguma tarefa tem horário)
+        const p = periodoDe(x), ant = k ? periodoDe(visible[k - 1]) : null;
+        const titulo = comHorario && p !== ant ? <Periodo key={'p' + p} p={p} /> : null;
+        const item = x.kind === 'task' ? (
           <TaskItem key={'t' + x.i} id={id} i={x.i} t={x.task} strong={strong} onRepeat={() => makeRule(x.i)} startOpen={x.i === fresh} />
         ) : x.kind === 'rule' ? (
           <RuleItem key={'r' + x.r.id} id={id} r={x.r} ok={x.ok} strong={strong} />
-        ) : null,
-      )}
+        ) : null;
+        return titulo ? [titulo, item] : item;
+      })}
       <Row style={{ justifyContent: 'space-between', marginTop: 6, flexWrap: 'wrap', rowGap: 4 }}>
         <Btn title="Adicionar tarefa" icon="add" color={strong} onPress={add} />
         <Row style={{ gap: 14 }}>
@@ -302,6 +318,25 @@ function Tasks({ id, d, strong }: { id: string; d: Date; strong: string }) {
         <Btn kind="link" color={C.accent} title={`Mostrar ${skipped} tarefa${skipped > 1 ? 's' : ''} fixa${skipped > 1 ? 's' : ''} pulada${skipped > 1 ? 's' : ''} hoje`} onPress={() => set(id, 'rs', {})} />
       ) : null}
     </Fold>
+  );
+}
+
+type Per = 'manha' | 'tarde' | 'noite' | 'sem';
+/** Período do dia pelo horário da tarefa. */
+function periodoDe(x: ReturnType<typeof dayQueue>[number]): Per {
+  const h = x.kind === 'task' ? x.task.time : x.kind === 'rule' ? x.r.time : '';
+  const m = minutes(h || '');
+  if (m == null) return 'sem';
+  return m < 12 * 60 ? 'manha' : m < 18 * 60 ? 'tarde' : 'noite';
+}
+const PER: Record<Per, [string, any]> = { manha: ['Manhã', 'partly-sunny-outline'], tarde: ['Tarde', 'sunny-outline'], noite: ['Noite', 'moon-outline'], sem: ['Sem horário', 'ellipsis-horizontal'] };
+function Periodo({ p }: { p: Per }) {
+  return (
+    <View style={st.per}>
+      <Ionicons name={PER[p][1]} size={14} color={C.muted} />
+      <Text style={st.perT}>{PER[p][0]}</Text>
+      <View style={st.perL} />
+    </View>
   );
 }
 
@@ -357,6 +392,25 @@ function Hours({ id, d }: { id: string; d: Date }) {
 }
 
 const st = StyleSheet.create({
+  titulo: { fontFamily: F.title, fontSize: 46, color: C.ink, lineHeight: 52, letterSpacing: -0.5 },
+  dataExt: { fontFamily: F.body, fontSize: 16, color: C.ink },
+  voce: { fontFamily: F.titleItalic, fontSize: 30, color: C.ink, marginRight: 24 },
+  cols: { flexDirection: 'row', gap: 18, alignItems: 'flex-start' },
+  card: { ...SOMBRA, backgroundColor: C.surface, borderRadius: R.lg, padding: 20, marginBottom: 16 },
+  resumo: { flexDirection: 'row', alignItems: 'center', gap: 22, flexWrap: 'wrap', backgroundColor: DARK ? '#33262A' : '#FBE9E7' },
+  resT: { fontFamily: F.bodyMed, fontSize: 20, color: C.ink },
+  resS: { fontFamily: F.body, fontSize: 15, color: C.ink },
+  trilho: { height: 8, borderRadius: 4, backgroundColor: DARK ? '#3A2F2B' : '#F3DAD5', overflow: 'hidden', marginTop: 6, maxWidth: 340 },
+  enche: { height: 8, borderRadius: 4, backgroundColor: '#7E9470' },
+  verRes: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.faint, borderRadius: 999, paddingHorizontal: 18, minHeight: 42 },
+  verResT: { fontFamily: F.bodyMed, fontSize: 14, color: C.ink },
+  fraseC: { minHeight: 150, overflow: 'hidden', backgroundColor: DARK ? '#2C2421' : '#F8E8E1', justifyContent: 'center', paddingRight: 130 },
+  aspas: { fontFamily: F.title, fontSize: 40, color: C.accent, lineHeight: 34 },
+  fraseT: { fontFamily: F.body, fontSize: 15, color: C.ink, lineHeight: 22 },
+  fraseImg: { position: 'absolute', right: -8, bottom: -14, width: 140, height: 150 },
+  per: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, marginBottom: 4 },
+  perT: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase', color: C.muted },
+  perL: { flex: 1, height: 1, backgroundColor: C.hair, marginLeft: 4 },
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginBottom: 10 },
   headSub: { fontFamily: F.titleItalic, fontSize: 22, color: C.muted },
   seg: { flexDirection: 'row', backgroundColor: C.sand, borderRadius: 999, padding: 4, marginBottom: 14 },

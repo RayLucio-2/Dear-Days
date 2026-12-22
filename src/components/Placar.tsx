@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { ICONE_DE, tomDe } from '@/lib/icones';
 import { useStore } from '@/lib/store';
 import { addDays, mkey, today } from '@/lib/dates';
 import { Docs, MOODN, finSums, habOn, habits } from '@/lib/planner';
@@ -7,7 +9,7 @@ import { brl } from '@/lib/money';
 import { discsDe, materias, MateriaPlus, minutosSemana, revisoesHoje } from '@/lib/estudos';
 import { diasSeguidos, livros, paginasPeriodo, statusDe } from '@/lib/leitura';
 import { HUMOR_EMOJI, jardim, nivel, resumoDia, sequencia } from '@/lib/jogo';
-import { C, F, PASTEL, Tom } from '@/lib/theme';
+import { C, F, PASTEL, Tom, SOMBRA } from '@/lib/theme';
 
 const TONS: Tom[] = ['pessego', 'sol', 'menta', 'ceu', 'lilas', 'rosa'];
 
@@ -79,7 +81,8 @@ function chipsDe(rota: string, docs: Docs): Chip[] | null {
 }
 const keyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const TEM_PLACAR = ['dia', 'mes', 'habitos', 'financas', 'estudos', 'estudo', 'leitura', 'emocoes', 'sono'];
+// Finanças não entra: o saldo já aparece em destaque no cartão grafite
+export const TEM_PLACAR = ['dia', 'mes', 'habitos', 'estudos', 'estudo', 'leitura', 'emocoes', 'sono'];
 
 /** Placar da página: os números que fazem querer voltar, com emojis. */
 export function Placar({ rota }: { rota: string }) {
@@ -90,8 +93,8 @@ export function Placar({ rota }: { rota: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
       {chips.map(([e, v, l], i) => (
-        <View key={l} style={[st.chip, { backgroundColor: PASTEL[TONS[i % TONS.length]].bg }]} accessibilityLabel={`${v} ${l}`}>
-          <Text style={{ fontSize: 18 }}>{e}</Text>
+        <View key={l} style={st.chip} accessibilityLabel={`${v} ${l}`}>
+          {ICONE_DE[e] ? <Ionicons name={ICONE_DE[e] as any} size={17} color={PASTEL[tomDe(e) === 'areia' ? TONS[i % TONS.length] : tomDe(e)].fg} /> : <Text style={{ fontSize: 16 }}>{e}</Text>}
           <Text style={st.v} numberOfLines={1} adjustsFontSizeToFit>{v}</Text>
           <Text style={st.l} numberOfLines={2}>{l}</Text>
         </View>
@@ -102,7 +105,7 @@ export function Placar({ rota }: { rota: string }) {
 
 const st = StyleSheet.create({
   // 4 quadradinhos coloridos lado a lado (cabem no celular sem cortar)
-  chip: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, borderRadius: 18, paddingHorizontal: 6, paddingVertical: 10 },
-  v: { fontFamily: F.bodySemi, fontSize: 16, color: C.ink, marginTop: 2 },
+  chip: { ...SOMBRA, flex: 1, minWidth: 0, alignItems: 'center', gap: 2, borderRadius: 16, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: C.surface },
+  v: { fontFamily: F.bodySemi, fontSize: 17, color: C.ink, marginTop: 4, fontVariant: ['tabular-nums'] },
   l: { fontFamily: F.body, fontSize: 11, color: C.muted, textAlign: 'center', lineHeight: 14 },
 });

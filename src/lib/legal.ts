@@ -79,7 +79,7 @@ export const PRIVACIDADE: Secao[] = [
   ] },
   { t: '4. Com quem compartilhamos', p: [
     'Só com os prestadores necessários para o Dear Days funcionar, que tratam os dados conforme nossas instruções:',
-    'Supabase (banco de dados, login e funções do servidor), Netlify (hospedagem do site), Asaas (cobranças), Resend (envio de e-mails) e, se você ligar, Google (leitura da sua agenda). Quando você toca em “Me ajuda a quebrar” ou “Organizar com IA”, só o texto daquela tarefa ou anotação vai para o Gemini, do Google, para gerar a sugestão. No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos dele.',
+    'Supabase (banco de dados, login e funções do servidor), Netlify (hospedagem do site), Asaas (cobranças), Resend (envio de e-mails) e, se você ligar, Google (leitura da sua agenda). Quando você toca em “Me ajuda a quebrar” ou “Organizar com IA”, só o texto daquela tarefa ou anotação vai para o Gemini, do Google, para gerar a sugestão. No plano gratuito do Gemini, o Google pode usar esse texto para melhorar os produtos dele. Se você escolher uma cidade em Personalização, o nome dela vai para o Open-Meteo, um serviço gratuito de previsão do tempo, só para mostrar o clima do dia.',
     'Alguns desses provedores guardam dados fora do Brasil, como nos Estados Unidos. Nesses casos, a transferência segue o art. 33 da LGPD, com cláusulas contratuais e medidas de segurança do provedor.',
     'Também podemos fornecer dados por ordem judicial ou exigência legal.',
   ] },

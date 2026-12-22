@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore } from '@/lib/store';
@@ -7,9 +7,9 @@ import { useAuth } from '@/lib/auth';
 import { DIASL, holiday, key, MESES, minutes, mkey, sunday, today } from '@/lib/dates';
 import { brl } from '@/lib/money';
 import { CATSTRONG, MOODC, MOODN, Task, dayInfo, finSums, habits, monthColor, rulesFor } from '@/lib/planner';
-import { Card, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
+import { Card, IconBtn, Row, Screen, Section, T, s as ui } from '@/components/ui';
 import { Face } from '@/components/art';
-import { C, F, R, soft } from '@/lib/theme';
+import { C, F, PASTEL, R, soft } from '@/lib/theme';
 import { DEF_FAV, DEF_HOME, FAV_VIEWS, hrefOf, listOf, REPETE_DIA } from '@/lib/prefs';
 import { TOOLS } from '@/lib/tools';
 import { useAcesso } from '@/lib/assinatura';
@@ -17,6 +17,8 @@ import { tap } from '@/lib/actions';
 import { EstudosHoje } from '@/components/EstudosHoje';
 import { LeituraHoje } from '@/components/LeituraHoje';
 import { Fogo, Jogo } from '@/components/Jogo';
+import { Agenda, Data, Estudos as PainelEstudos, Financas as PainelFin, Frase, Habitos as PainelHab, ILUSTRA, Prioritarias, Progresso } from '@/components/Painel';
+import { useWide } from '@/lib/layout';
 
 const FCOL = ['#E7DCCF', '#E5D5D3', '#DDE3D3', '#DCE0E8', '#EADFC9', '#E2D8E6'].map(soft);
 
@@ -81,7 +83,9 @@ export default function Inicio() {
   const fin = finSums(docs, t);
   const metas = [0, 1, 2].map((i) => docs[mid]?.metas?.[i]).filter((x: any) => x?.t);
   const h = t.getHours();
-  const hello = h < 12 ? 'Bom dia ☀️' : h < 18 ? 'Boa tarde 🌤️' : 'Boa noite 🌙';
+  const nome = String(docs['t-cfg']?.app?.nome || '').trim();
+  const hello = nome ? `Olá, ${nome}!` : h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!';
+  const wide = useWide();
   const jogo = docs['t-cfg']?.app?.jogo !== false;
   const fer = holiday(t);
 
@@ -198,7 +202,7 @@ export default function Inicio() {
     financas: () => (<>
       <Card title="Saldo do mês" right={<Link onPress={() => open('/financas')} />}>
         <Text style={[st.money, fin.bal < 0 && { color: C.danger }]}>{brl(fin.bal)}</Text>
-        <T muted small>entradas {brl(fin.inc)} · saídas {brl(fin.out)}</T>
+        <T muted small>entradas {brl(fin.inc)} · saídas previstas {brl(fin.out)}</T>
       </Card>
       </>),
     estudos: () => <EstudosHoje strong={strong} />,
@@ -222,24 +226,38 @@ export default function Inicio() {
       </Card>
     ),
   };
-  const order = listOf(docs['t-cfg'], 'home', DEF_HOME).filter((k) => B[k] && !(jogo && REPETE_DIA.includes(k)));
+  // estes blocos já aparecem no painel de cima
+  const NO_PAINEL = ['hoje', 'habitos', 'tarefas', 'caixa', 'financas', 'estudos'];
+  const order = listOf(docs['t-cfg'], 'home', DEF_HOME).filter((k) => B[k] && !NO_PAINEL.includes(k) && !(jogo && REPETE_DIA.includes(k)));
+  const resumo = order.map((k) => <View key={k}>{B[k]()}</View>);
+  const linha = (itens: React.ReactNode[], pesos?: number[]) => wide
+    ? <View style={st.cols}>{itens.map((x, i) => <View key={i} style={[st.col, pesos ? { flex: pesos[i] } : null]}>{x}</View>)}</View>
+    : <>{itens.map((x, i) => <View key={i}>{x}</View>)}</>;
 
   return (
-    <Screen>
+    <Screen largo>
       <View style={st.top}>
-        <View style={{ flex: 1 }}>
-          <Text style={[ui.eyebrow, { color: strong }]}>{DIASL[t.getDay()]}, {t.getDate()} de {MESES[t.getMonth()].toLowerCase()}{fer ? ` · ${fer}` : ''}</Text>
-          <Text style={ui.h1}>{hello}</Text>
-          <T muted small>{STATUS[status] ?? status}</T>
+        <View style={{ flex: 1, zIndex: 1 }}>
+          <Text style={[st.ola, !wide && { fontSize: 34, lineHeight: 40 }]}>{hello} <Ionicons name="heart-outline" size={wide ? 34 : 22} color={C.ink} /></Text>
+          <Text style={[st.olaS, !wide && { fontSize: 15 }]}>Que tal fazer hoje um dia ainda mais incrível?</Text>
+          <T muted small style={{ marginTop: 4 }}>{DIASL[t.getDay()]}, {t.getDate()} de {MESES[t.getMonth()].toLowerCase()}{fer ? ` · ${fer}` : ''} · {STATUS[status] ?? status}</T>
         </View>
+        {wide ? <Image source={ILUSTRA.folhas} style={st.folhas} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
         {jogo ? <Fogo /> : null}
         <IconBtn icon="person-circle-outline" label={`Conta ${email ?? ''}`} onPress={() => router.push('/conta')} size={28} color={C.ink} />
       </View>
 
       <AvisoAssinatura />
-      {jogo ? <Jogo strong={strong} soft={soft} /> : null}
-      {jogo ? null : <Acoes strong={strong} soft={soft} />}
-      {order.map((k) => <View key={k}>{B[k]()}</View>)}
+      {linha([<Progresso key="p" feitas={info.done} total={info.total} onAbrir={() => open('/dia')} />, <Data key="d" />], [2.3, 1])}
+      <Acoes strong={strong} soft={soft} />
+      {linha([<Agenda key="a" dia={t} compacto />, <Prioritarias key="t" dia={t} />, <PainelHab key="h" />])}
+      {linha([<PainelFin key="f" />, <PainelEstudos key="e" />, <Frase key="q" />])}
+
+      {jogo || resumo.length ? <Section title="Para hoje" /> : null}
+      {linha([<View key="j">{jogo ? <Jogo strong={strong} soft={soft} parte="agora" /> : null}</View>, <View key="r">{resumo}</View>])}
+
+      {B.caixa()}
+      {jogo ? (<><Section title="Sua jornada" /><Jogo strong={strong} soft={soft} parte="jornada" /></>) : null}
     </Screen>
   );
 }
@@ -249,15 +267,24 @@ const Link = ({ onPress }: { onPress: () => void }) => (
 );
 
 const st = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: C.hair },
-  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: R.lg, padding: 22, marginBottom: 16, borderWidth: 1, borderColor: C.line },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 22, minHeight: 90 },
+  ola: { fontFamily: F.title, fontSize: 44, color: C.ink, lineHeight: 52, letterSpacing: -0.5 },
+  olaS: { fontFamily: F.body, fontSize: 17, color: C.ink, marginTop: 2 },
+  folhas: { width: 150, height: 120, marginRight: 30, opacity: 0.9, transform: [{ rotate: '-18deg' }] },
+  cols: { flexDirection: 'row', gap: 18, alignItems: 'stretch' },
+  col: { flex: 1, minWidth: 0 },
+  acao: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.line, minHeight: 72 },
+  acaoIc: { width: 50, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  acaoT: { fontFamily: F.bodyMed, fontSize: 15, color: C.ink },
+  acaoD: { fontFamily: F.body, fontSize: 12, color: C.muted, marginTop: 2 },
+  hero: { flexDirection: 'row', alignItems: 'center', borderRadius: R.lg, padding: 20, marginBottom: 14 },
   heroN: { fontFamily: F.title, fontSize: 48, color: C.ink, lineHeight: 52 },
   heroOf: { fontSize: 28, color: C.muted },
   heroL: { fontFamily: F.body, fontSize: 14, color: C.ink },
   line: { borderBottomWidth: 1, borderBottomColor: C.hair, paddingVertical: 8 },
   time: { fontFamily: F.bodyMed, fontSize: 13, color: C.muted, width: 46 },
   two: { flexDirection: 'row', gap: 12, marginBottom: 14 },
-  mini: { backgroundColor: C.surface, borderColor: C.hair, borderWidth: 1, borderRadius: R.lg, padding: 18 },
+  mini: { backgroundColor: C.surface, borderRadius: R.lg, padding: 16 },
   miniL: { fontFamily: F.body, fontSize: 13, color: C.muted },
   miniV: { fontFamily: F.title, fontSize: 28, color: C.ink },
   track: { height: 6, backgroundColor: C.sand, borderRadius: 3, overflow: 'hidden', marginTop: 4 },
@@ -266,7 +293,7 @@ const st = StyleSheet.create({
   cdT: { flex: 1, fontFamily: F.body, fontSize: 16, color: C.ink },
   cdH: { fontFamily: F.title, fontSize: 24 },
   fav: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 14 },
-  favC: { width: '48.5%', borderRadius: R.lg, padding: 16, minHeight: 100, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(80,70,55,0.06)' },
+  favC: { width: '48.5%', borderRadius: R.lg, padding: 14, minHeight: 92, overflow: 'hidden' },
   favN: { fontFamily: F.title, fontSize: 21, color: C.ink },
   favD: { fontFamily: F.body, fontSize: 12, color: C.ink, marginTop: 2, marginRight: 30 },
   toolChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.sand, borderRadius: 999, paddingHorizontal: 12, minHeight: 34 },
@@ -296,21 +323,24 @@ function AvisoAssinatura() {
 /** Atalhos para o que se faz todo dia, a um toque do Início. */
 function Acoes({ strong, soft }: { strong: string; soft: string }) {
   const { set } = useStore.getState();
-  const itens: [string, string, () => void][] = [
-    ['Modo foco', 'locate-outline', () => { set('t-cfg', 'app.foco', true); router.navigate('/dia'); }],
-    ['Estudar', 'school-outline', () => router.navigate('/estudos')],
-    ['Ler', 'book-outline', () => router.navigate('/leitura')],
-    ['Gasto', 'wallet-outline', () => router.navigate({ pathname: '/financas', params: { novo: 'gasto' } })],
+  const wide = useWide();
+  const itens: [string, string, string, string, string, () => void][] = [
+    [wide ? 'Nova Tarefa' : 'Tarefa', 'Organize seu dia', 'checkbox-outline', PASTEL.menta.bg, PASTEL.menta.fg, () => { useStore.getState().setCur(key(today())); router.navigate('/dia'); }],
+    ['Estudar', 'Aprenda algo novo', 'school-outline', PASTEL.ceu.bg, PASTEL.ceu.fg, () => router.navigate('/estudos')],
+    [wide ? 'Registrar Gastos' : 'Gasto', 'Controle suas finanças', 'wallet-outline', PASTEL.sol.bg, PASTEL.sol.fg, () => router.navigate({ pathname: '/financas', params: { novo: 'gasto' } })],
+    [wide ? 'Modo Foco' : 'Foco', 'Concentre-se', 'flower-outline', PASTEL.lilas.bg, PASTEL.lilas.fg, () => { set('t-cfg', 'app.foco', true); router.navigate('/dia'); }],
   ];
   return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-      {itens.map(([n, ic, go]) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: wide ? 18 : 10, marginBottom: 18 }}>
+      {itens.map(([n, d, ic, bg, fg, go]) => (
         <Pressable key={n} onPress={go} accessibilityRole="button" accessibilityLabel={n}
-          style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 6, backgroundColor: C.surface, borderRadius: R.md, paddingVertical: 12, minHeight: 72 }, pressed && { opacity: 0.6 }]}>
-          <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name={ic as any} size={19} color={strong} />
+          style={({ pressed, hovered }: any) => [st.acao, { flexBasis: wide ? 0 : '47%' }, hovered && { borderColor: C.faint }, pressed && { opacity: 0.7 }]}>
+          <View style={[st.acaoIc, { backgroundColor: bg }]}><Ionicons name={ic as any} size={24} color={fg} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={st.acaoT} numberOfLines={1}>{n}</Text>
+            {wide ? <Text style={st.acaoD} numberOfLines={1}>{d}</Text> : null}
           </View>
-          <Text style={{ fontFamily: F.bodyMed, fontSize: 12, color: C.ink }}>{n}</Text>
+          {wide ? <Ionicons name="chevron-forward" size={18} color={C.ink} /> : null}
         </Pressable>
       ))}
     </View>

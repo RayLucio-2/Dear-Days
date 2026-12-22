@@ -7,7 +7,7 @@
  *   app.start "inicio" | "dia" | "foco"  (tela que abre primeiro; só do app)
  */
 export const THEMES: [string, string, [string, string] | null][] = [
-  ['mes', 'Cor de cada mês', null], ['rosa', 'Rosa', ['#EFD6D7', '#A2656A']], ['lilas', 'Lilás', ['#DFD7EA', '#7A6B98']],
+  ['dear', 'Dear Days (padrão)', ['#F6E3DA', '#97603F']], ['mes', 'Cor de cada mês', null], ['rosa', 'Rosa', ['#EFD6D7', '#A2656A']], ['lilas', 'Lilás', ['#DFD7EA', '#7A6B98']],
   ['azul', 'Azul', ['#D3DEE9', '#5C7894']], ['verde', 'Verde', ['#D5E1D0', '#66855F']], ['menta', 'Menta', ['#CCE3DF', '#55877F']],
   ['areia', 'Areia', ['#F1DCC2', '#9C7642']], ['pessego', 'Pêssego', ['#F3DACA', '#A86C4B']], ['malva', 'Malva', ['#E7D3DE', '#8A6579']],
   ['cinza', 'Cinza', ['#DEDAD5', '#6B635B']],
@@ -23,7 +23,8 @@ export const isHex = (s: unknown) => typeof s === 'string' && /^#[0-9a-fA-F]{6}$
 
 /** Par [claro, forte] escolhido, ou null para usar a cor de cada mês. */
 export function themePair(cfg: any): [string, string] | null {
-  const th = cfg?.theme;
+  // sem escolha: a paleta Dear Days (Areia e Caramelo)
+  const th = cfg?.theme || 'dear';
   if (th === 'custom' && isHex(cfg?.custom)) return [mixHex(cfg.custom, '#ffffff', 0.72), mixHex(cfg.custom, '#000000', 0.12)];
   const f = THEMES.find((x) => x[0] === th);
   return f && f[2] ? f[2] : null;

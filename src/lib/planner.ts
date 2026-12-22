@@ -81,6 +81,13 @@ export type Sub = { t: string; ok?: boolean };
 export type Task = {
   time?: string; end?: string; t?: string; desc?: string; cat?: number; ok?: boolean; sub?: Sub[];
   first?: string; est?: number; real?: number; en?: number;
+  /** prioridade: 1 alta, 2 média, 3 baixa */
+  pri?: number;
+};
+export const PRIORIDADE: Record<number, { n: string; bg: string; fg: string }> = {
+  1: { n: 'Alta', bg: '#F9DCDD', fg: '#A8434F' },
+  2: { n: 'Média', bg: '#ECE3F6', fg: '#6E579B' },
+  3: { n: 'Baixa', bg: '#E3EDDB', fg: '#566E47' },
 };
 export const ENERGIA = ['baixa', 'média', 'alta'];
 export const ENERGIA_ICON = ['battery-dead-outline', 'battery-half-outline', 'battery-full-outline'];
