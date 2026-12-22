@@ -9,11 +9,12 @@ import {
 } from '@/lib/estudos';
 import { EscolherAssunto } from '@/components/EscolherAssunto';
 import { PainelEstudos } from '@/components/PainelEstudos';
+import { paraHoje } from '@/lib/ingles';
 import { Mostrador } from '@/components/Mostrador';
 import { success } from '@/lib/actions';
 import { router } from 'expo-router';
 import { Btn, Card, Field, H1, IconBtn, Row, Screen, Section, T } from '@/components/ui';
-import { C, F, R } from '@/lib/theme';
+import { C, F, R, SOMBRA } from '@/lib/theme';
 
 const cores = (m: Materia) => HAB_CORES[(m.cor || 0) % HAB_CORES.length].c;
 const mmss = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -49,6 +50,14 @@ export default function Estudos() {
       <H1 sub="Um pouco todo dia" color={strong}>Estudos</H1>
 
       {ativo ? <SessaoAtiva ativo={ativo} mat={mats.find((x) => x.id === ativo.m)} /> : null}
+      <Pressable onPress={() => router.push('/linguas')} style={st.ingles} accessibilityRole="button" accessibilityLabel="Abrir Inglês: flash cards e textos">
+        <View style={st.inglesIc}><Ionicons name="language-outline" size={24} color="#7F68AA" /></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={st.inglesT}>Inglês</Text>
+          <Text style={st.inglesS} numberOfLines={1}>{paraHoje(docs).length ? `${paraHoje(docs).length} flash cards para revisar hoje` : 'Flash cards e textos para treinar'}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={C.ink} />
+      </Pressable>
       <PainelEstudos onAbrir={(i) => setAberto(i)} onComecar={(i) => (ativo ? null : comecar(i, 25))} />
       {mats.length ? <Section title="Seus estudos" /> : null}
 
@@ -335,6 +344,10 @@ function PlanoMateria({ m, docs, onFechar }: { m: Materia; docs: any; onFechar: 
 }
 
 const st = StyleSheet.create({
+  ingles: { ...SOMBRA, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.surface, borderRadius: R.lg, padding: 16, marginBottom: 16 },
+  inglesIc: { width: 50, height: 50, borderRadius: 14, backgroundColor: '#ECE5F5', alignItems: 'center', justifyContent: 'center' },
+  inglesT: { fontFamily: F.title, fontSize: 20, color: C.ink },
+  inglesS: { fontFamily: F.body, fontSize: 13, color: C.muted },
   prog: { backgroundColor: C.glass, borderRadius: R.md, padding: 12, marginTop: 12 },
   progT: { fontFamily: F.bodyMed, fontSize: 13, color: C.ink },
   tile: { flex: 1, backgroundColor: C.surface, borderRadius: R.md, padding: 12, gap: 2 },

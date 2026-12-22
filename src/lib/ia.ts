@@ -27,3 +27,11 @@ export const quebrarTarefa = (tarefa: string, detalhes?: string, energia?: numbe
   chamar<Quebra>({ modo: 'quebrar', tarefa, detalhes: detalhes || '', energia: energia ?? undefined });
 
 export const organizarTexto = (texto: string) => chamar<{ itens: ItemIA[] }>({ modo: 'organizar', texto }).then((r) => r.itens || []);
+
+/* Inglês */
+export type CardIA = { f: string; v: string; ex?: string };
+export type TextoIA = { titulo: string; en: string; pt: string; perguntas: { p: string; r: string }[]; palavras: CardIA[] };
+export const criarCards = (tema: string, nivel: string, qtd = 12) => chamar<{ cards: CardIA[] }>({ modo: 'cards', tema, nivel, qtd }).then((r) => r.cards || []);
+export const criarTexto = (tema: string, nivel: string) => chamar<TextoIA>({ modo: 'texto', tema, nivel });
+export const traduzirTexto = (texto: string) => chamar<{ pt: string }>({ modo: 'traduzir', texto }).then((r) => r.pt || '');
+export const traduzirPalavra = (palavra: string, frase?: string) => chamar<{ v: string; ex?: string }>({ modo: 'palavra', palavra, frase });

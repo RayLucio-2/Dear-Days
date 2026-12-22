@@ -19,7 +19,7 @@ const PAGE_ICON: Record<string, string> = {
 /** Grupos por assunto, para achar as coisas sem ler a lista toda. */
 const GRUPOS: { n: string; itens: string[] }[] = [
   { n: 'Organizar o dia a dia', itens: ['dia', 'timer', 'mes', 'rotina', 'caixa', 'revisao', 'compras'] },
-  { n: 'Estudos e leitura', itens: ['estudos', 'leitura'] },
+  { n: 'Estudos e leitura', itens: ['estudos', 'linguas', 'leitura'] },
   { n: 'Corpo e mente', itens: ['habitos', 'emocoes', 'sono', 'parar'] },
   { n: 'Dinheiro', itens: ['financas'] },
   { n: 'Planejar e refletir', itens: ['ano', 'vida', 'fimdeano'] },
@@ -44,6 +44,7 @@ export default function Mais() {
 
   const todos: Item[] = [
     ...TAB_VIEWS.filter(([v]) => !shown.includes(v)).map(([v, n]) => ({ k: v, n, icon: PAGE_ICON[v] || 'document-outline', go: () => router.navigate(('/' + v) as any) })),
+    { k: 'linguas', n: 'Inglês', icon: 'language-outline', sub: 'Flash cards e textos para treinar', go: () => router.navigate('/linguas') },
     { k: 'timer', n: 'Timer visual', icon: 'timer-outline', sub: 'Ver o tempo passando no disco', go: () => router.navigate('/timer') },
     { k: 'caixa', n: 'Caixa de entrada', icon: 'file-tray-outline', sub: 'O que você anotou rápido', go: () => router.push('/caixa'), badge: inbox },
     { k: 'revisao', n: 'Revisão da semana', icon: 'refresh-outline', go: () => router.push('/revisao') },

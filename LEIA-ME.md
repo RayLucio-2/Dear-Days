@@ -404,3 +404,16 @@ No plano grátis o Gemini tem limite de pedidos por minuto; se aparecer "pediu u
 - Semana: grade com as tarefas de cada dia, prioridades, metas (estudo e hábitos), resumo e frase. Os compromissos de texto de cada dia continuam em "Compromissos e lembretes".
 - Estudos: meta da semana, cursos, matérias em foco, cronograma semanal (o que estudar em cada dia, salvo em `t-est.crono`) e últimas sessões: `src/components/PainelEstudos.tsx`.
 - Leitura: livro atual com capa desenhada, biblioteca com abas, metas do ano e suas anotações dos livros: `src/components/PainelLeitura.tsx`.
+
+## 9. Inglês (dentro de Estudos)
+
+Em Estudos, toque no cartão **Inglês** (também está em Mais).
+
+- **Seu nível**: escolha de A1 a C1. O Gemini cria cartões e textos nesse nível.
+- **Flash cards**: escreva você mesma (inglês, tradução e um exemplo) ou peça ao Gemini cartões sobre um tema e escolha quais guardar.
+- **Revisar hoje**: o cartão mostra a palavra; pense, toque para ver a resposta e marque Errei, Difícil ou Acertei. Errei volta no fim da mesma revisão. Acertei volta cada vez mais tarde (1, 3, 7, 14, 30 e 60 dias).
+- **Textos**: peça ao Gemini um texto sobre um tema (vem com tradução, perguntas e palavras) ou cole um texto seu (o botão Traduzir com o Gemini traduz).
+- **Ouvir**: lê o texto em voz alta em inglês, devagar, normal ou rápido. Usa a voz do aparelho.
+- **Tocar numa palavra**: ela é lida em voz alta, e você pode traduzir e virar cartão. Palavras que já são cartões ficam sublinhadas em verde.
+
+Depois de atualizar, rode `npx supabase functions deploy ia` (a função ganhou os modos de inglês) e `npm install` (entrou o pacote `expo-speech`).

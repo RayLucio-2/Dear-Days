@@ -7,8 +7,9 @@ import { success, tap } from '@/lib/actions';
 import {
   FRASES, HUMOR_EMOJI, HUMOR_MSG, HUMOR_NOME, desafioDe, jardim, nivel, proximoAssunto, resumoDia, selos, sequencia, surpresa,
 } from '@/lib/jogo';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, DARK, F, PASTEL, R, SOMBRA } from '@/lib/theme';
-import { Selo } from './ui';
+import { ICONE_DE, Selo, tomDe } from './ui';
 
 const FOGO_BG = DARK ? '#3A2A1E' : '#FFF1E3';
 const FOGO_TX = DARK ? '#F3C79B' : '#8A4B1F';
@@ -219,39 +220,58 @@ export function Jogo({ strong, soft, parte = 'agora' }: { strong: string; soft: 
 
       {/* Jardim */}
       <View style={st.card}>
-        <View style={[st.row, { gap: 10 }]}><Selo emoji="🪴" tom="menta" /><Text style={st.h2}>Seu jardim do mês</Text></View>
+        <View style={st.cab}>
+          <Ionicons name="leaf-outline" size={22} color={C.ink} />
+          <Text style={st.cabT}>Seu jardim do mês</Text>
+          <Text style={st.cabN}>{jd.brotos} {jd.brotos === 1 ? 'dia' : 'dias'}</Text>
+        </View>
+        <View style={st.semanaL}>{['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x, i) => <Text key={i} style={st.semanaT}>{x}</Text>)}</View>
         <View style={st.jardim}>
-          {Array.from({ length: jd.offset }, (_, i) => <View key={'v' + i} style={st.canteiro} />)}
-          {jd.dias.map((x) => (
-            <View key={x.d} style={[st.canteiro, { backgroundColor: x.futuro ? 'transparent' : 'rgba(255,255,255,0.6)' }, x.hoje && { borderWidth: 2, borderColor: strong }]}
-              accessibilityLabel={`Dia ${x.d}${x.e ? ', apareceu' : ''}`}>
-              {x.e ? <Text style={{ fontSize: 18 }}>{x.e}</Text> : <Text style={st.diaN}>{x.d}</Text>}
-            </View>
-          ))}
+          {Array.from({ length: jd.offset }, (_, i) => <View key={'v' + i} style={st.canteiroW} />)}
+          {jd.dias.map((x) => {
+            const flor = x.e === '🌷';
+            return (
+              <View key={x.d} style={st.canteiroW}>
+                <View style={[st.canteiro, x.e ? { backgroundColor: flor ? PASTEL.rosa.bg : PASTEL.menta.bg } : !x.futuro ? { backgroundColor: DARK ? '#2C2421' : '#F8EEE9' } : null, x.hoje && { borderColor: C.accent }]}
+                  accessibilityLabel={`Dia ${x.d}${x.e ? (flor ? ', flor' : ', broto') : ''}`}>
+                  {x.e ? <Ionicons name={flor ? 'flower' : 'leaf'} size={18} color={flor ? '#C9707A' : '#7E9470'} /> : <Text style={st.diaN}>{x.d}</Text>}
+                </View>
+              </View>
+            );
+          })}
         </View>
         <Text style={st.muted}>
-          {jd.brotos} {jd.brotos === 1 ? 'broto' : 'brotos'}{jd.flores ? ` e ${jd.flores} ${jd.flores === 1 ? 'flor' : 'flores'}` : ''} este mês. {jd.faltamFlor === 1 ? 'Falta 1 dia seguido' : `Faltam ${jd.faltamFlor} dias seguidos`} para a próxima 🌷. Esqueceu um dia? Nada morre, só fica um espacinho.
+          {jd.brotos} {jd.brotos === 1 ? 'broto' : 'brotos'}{jd.flores ? ` e ${jd.flores} ${jd.flores === 1 ? 'flor' : 'flores'}` : ''} este mês. {jd.faltamFlor === 1 ? 'Falta 1 dia seguido' : `Faltam ${jd.faltamFlor} dias seguidos`} para a próxima flor. Esqueceu um dia? Nada morre, só fica um espacinho.
         </Text>
       </View>
 
       {/* Selos */}
       <View style={st.card}>
-        <View style={[st.row, { gap: 10, marginBottom: 12 }]}><Selo emoji="🏅" tom="sol" /><Text style={st.h2}>Seus selos <Text style={st.muted}>({sl.filter((x) => x.ok).length} de {sl.length})</Text></Text></View>
+        <View style={st.cab}>
+          <Ionicons name="ribbon-outline" size={22} color={C.ink} />
+          <Text style={st.cabT}>Seus selos</Text>
+          <Text style={st.cabN}>{sl.filter((x) => x.ok).length} de {sl.length}</Text>
+        </View>
         <View style={st.selos}>
-          {sl.map((x) => (
-            <View key={x.n} style={{ width: '25%', alignItems: 'center', gap: 4, marginBottom: 12 }} accessibilityLabel={`${x.n}${x.ok ? ', conquistado' : ', ainda não'}`}>
-              <View style={[st.selo, { backgroundColor: x.ok ? soft : C.hair }, !x.ok && { opacity: 0.4 }]}><Text style={{ fontSize: 28 }}>{x.ok ? x.e : '🔒'}</Text></View>
-              <Text style={st.seloN} numberOfLines={2}>{x.n}</Text>
-              {!x.ok && x.info ? <Text style={st.seloI} numberOfLines={1}>{x.info}</Text> : null}
-            </View>
-          ))}
+          {sl.map((x) => {
+            const p = PASTEL[tomDe(x.e) === 'areia' ? 'sol' : tomDe(x.e)];
+            return (
+              <View key={x.n} style={st.seloW} accessibilityLabel={`${x.n}${x.ok ? ', conquistado' : ', ainda não'}`}>
+                <View style={[st.selo, { backgroundColor: x.ok ? p.bg : DARK ? '#2C2421' : '#F6EFEA', borderColor: x.ok ? p.fg : C.line }]}>
+                  <Ionicons name={(x.ok ? ICONE_DE[x.e] || 'ribbon-outline' : 'lock-closed-outline') as any} size={24} color={x.ok ? p.fg : C.faint} />
+                </View>
+                <Text style={[st.seloN, !x.ok && { color: C.muted }]} numberOfLines={2}>{x.n}</Text>
+                {!x.ok && x.info ? <Text style={st.seloI} numberOfLines={1}>{x.info}</Text> : null}
+              </View>
+            );
+          })}
         </View>
       </View>
 
       {/* Surpresa */}
       {!d.surpresa ? (
         <Pressable onPress={() => { set('d-' + tk, 'surpresa', true); success(); }} style={[st.card, st.row, { borderWidth: 2, borderStyle: 'dashed', borderColor: strong }]} accessibilityRole="button">
-          <Text style={{ fontSize: 40 }}>🎁</Text>
+          <Selo icon="gift-outline" tom="rosa" size={44} />
           <View style={{ flex: 1 }}>
             <Text style={st.h2}>Uma surpresa de hoje</Text>
             <Text style={st.muted}>Toque para abrir. Amanhã tem outra.</Text>
@@ -304,12 +324,19 @@ const st = StyleSheet.create({
   grande: { fontFamily: F.title, fontSize: 26, color: C.ink, marginTop: 8, lineHeight: 31 },
   btn: { minHeight: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   btnT: { fontFamily: F.bodySemi, fontSize: 15, color: '#fff' },
-  jardim: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.sand, borderRadius: R.md, padding: 8, marginVertical: 12 },
-  canteiro: { width: '14.28%', aspectRatio: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
-  diaN: { fontFamily: F.body, fontSize: 11, color: C.faint },
-  selos: { flexDirection: 'row', flexWrap: 'wrap' },
-  selo: { width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  seloN: { fontFamily: F.bodyMed, fontSize: 11, color: C.ink, textAlign: 'center' },
+  cab: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  cabT: { fontFamily: F.title, fontSize: 21, color: C.ink, flex: 1 },
+  cabN: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  semanaL: { flexDirection: 'row' },
+  semanaT: { width: '14.28%', textAlign: 'center', fontFamily: F.bodyMed, fontSize: 11, color: C.muted, marginBottom: 4 },
+  jardim: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
+  canteiroW: { width: '14.28%', padding: 3 },
+  canteiro: { aspectRatio: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'transparent', maxHeight: 52 },
+  diaN: { fontFamily: F.body, fontSize: 12, color: C.muted },
+  selos: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
+  seloW: { width: '25%', alignItems: 'center', gap: 6 },
+  selo: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
+  seloN: { fontFamily: F.bodyMed, fontSize: 12, color: C.ink, textAlign: 'center' },
   seloI: { fontFamily: F.body, fontSize: 10, color: C.muted, textAlign: 'center' },
   citacao: { fontFamily: F.titleItalic, fontSize: 21, color: C.ink, lineHeight: 27, marginVertical: 8 },
 });

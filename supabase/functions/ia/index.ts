@@ -119,6 +119,67 @@ Texto:
   return json({ itens });
 }
 
+/* ---------------- Inglês ---------------- */
+const NIVEIS: Record<string, string> = { A1: 'iniciante (A1)', A2: 'básico (A2)', B1: 'intermediário (B1)', B2: 'intermediário avançado (B2)', C1: 'avançado (C1)' };
+const nivelDe = (n: unknown) => NIVEIS[String(n)] || NIVEIS.A2;
+
+async function cards(b: Record<string, unknown>) {
+  const tema = curto(b.tema, 120) || 'vocabulário do dia a dia';
+  const qtd = Math.max(3, Math.min(30, Number(b.qtd) || 12));
+  const r = await gemini(`Crie ${qtd} flash cards de inglês para uma brasileira no nível ${nivelDe(b.nivel)}, sobre: "${tema}".
+Cada cartão: "f" = palavra ou expressão em inglês, "v" = tradução curta em português do Brasil, "ex" = uma frase de exemplo curta em inglês usando a palavra.
+Sem repetir palavras. Prefira palavras úteis no dia a dia desse tema.`, {
+    type: 'OBJECT',
+    properties: { cards: { type: 'ARRAY', items: { type: 'OBJECT', properties: { f: { type: 'STRING' }, v: { type: 'STRING' }, ex: { type: 'STRING' } }, required: ['f', 'v'] } } },
+    required: ['cards'],
+  });
+  const l = (Array.isArray(r.cards) ? r.cards : []).map((x: Record<string, unknown>) => ({ f: curto(x.f, 80), v: curto(x.v, 120), ex: curto(x.ex, 200) })).filter((x: { f: string; v: string }) => x.f && x.v);
+  return json({ cards: l.slice(0, qtd) });
+}
+
+async function texto(b: Record<string, unknown>) {
+  const tema = curto(b.tema, 160) || 'um dia comum';
+  const r = await gemini(`Escreva um texto original em inglês para treino de leitura de uma brasileira no nível ${nivelDe(b.nivel)}, sobre: "${tema}".
+- "titulo": título curto em inglês.
+- "en": o texto, com 120 a 200 palavras, frases simples para o nível, em 2 ou 3 parágrafos.
+- "pt": a tradução completa em português do Brasil.
+- "perguntas": 3 perguntas de compreensão em inglês, cada uma com a resposta curta em inglês ("p" e "r").
+- "palavras": de 5 a 8 palavras ou expressões do texto que valem virar flash card ("f" em inglês, "v" em português).`, {
+    type: 'OBJECT',
+    properties: {
+      titulo: { type: 'STRING' }, en: { type: 'STRING' }, pt: { type: 'STRING' },
+      perguntas: { type: 'ARRAY', items: { type: 'OBJECT', properties: { p: { type: 'STRING' }, r: { type: 'STRING' } }, required: ['p', 'r'] } },
+      palavras: { type: 'ARRAY', items: { type: 'OBJECT', properties: { f: { type: 'STRING' }, v: { type: 'STRING' } }, required: ['f', 'v'] } },
+    },
+    required: ['titulo', 'en', 'pt', 'perguntas', 'palavras'],
+  });
+  return json({
+    titulo: curto(r.titulo, 120), en: curto(r.en, 3000), pt: curto(r.pt, 3500),
+    perguntas: (Array.isArray(r.perguntas) ? r.perguntas : []).slice(0, 5).map((x: Record<string, unknown>) => ({ p: curto(x.p, 200), r: curto(x.r, 200) })),
+    palavras: (Array.isArray(r.palavras) ? r.palavras : []).slice(0, 10).map((x: Record<string, unknown>) => ({ f: curto(x.f, 80), v: curto(x.v, 120) })),
+  });
+}
+
+async function traduzir(b: Record<string, unknown>) {
+  const t = curto(b.texto, 4000);
+  if (!t) return json({ erro: 'Cole um texto primeiro.' }, 400);
+  const r = await gemini(`Traduza para o português do Brasil, de forma natural e fiel, o texto em inglês abaixo. Mantenha os parágrafos.\n\n"""${t}"""`, {
+    type: 'OBJECT', properties: { pt: { type: 'STRING' } }, required: ['pt'],
+  });
+  return json({ pt: curto(r.pt, 5000) });
+}
+
+async function palavra(b: Record<string, unknown>) {
+  const w = curto(b.palavra, 60);
+  if (!w) return json({ erro: 'Escolha uma palavra.' }, 400);
+  const frase = curto(b.frase, 300);
+  const r = await gemini(`Palavra em inglês: "${w}".${frase ? ` Ela aparece nesta frase: "${frase}".` : ''}
+Dê "v": a tradução curta em português do Brasil no sentido dessa frase, e "ex": uma frase de exemplo curta em inglês.`, {
+    type: 'OBJECT', properties: { v: { type: 'STRING' }, ex: { type: 'STRING' } }, required: ['v'],
+  });
+  return json({ v: curto(r.v, 120), ex: curto(r.ex, 200) });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -127,6 +188,10 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     if (b?.modo === 'quebrar') return await quebrar(b);
     if (b?.modo === 'organizar') return await organizar(b);
+    if (b?.modo === 'cards') return await cards(b);
+    if (b?.modo === 'texto') return await texto(b);
+    if (b?.modo === 'traduzir') return await traduzir(b);
+    if (b?.modo === 'palavra') return await palavra(b);
     return json({ erro: 'Pedido desconhecido.' }, 400);
   } catch (e) {
     const m = e instanceof Error ? e.message : '';
