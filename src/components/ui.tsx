@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import { Animated, Dimensions, Image, Keyboard, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, DARK, F, PASTEL, R, SOMBRA, Tom } from '@/lib/theme';
@@ -10,9 +10,11 @@ import { DICAS } from '@/lib/dicas';
 import { Placar, TEM_PLACAR } from './Placar';
 import { ICONE_DE, tomDe } from '@/lib/icones';
 import { DEF_TABS, listOf, MOBILE_TABS, TAB_VIEWS } from '@/lib/prefs';
+
 import { useWide } from '@/lib/layout';
 
 export { ICONE_DE, tomDe };
+const FOLHAS = require('../../assets/ilustracoes/folhas.png');
 
 /** Emojis dos títulos de cartão: deixa cada parte reconhecível de longe. */
 const EMOJI: Record<string, string> = {
@@ -25,7 +27,7 @@ const EMOJI: Record<string, string> = {
   'Revisar hoje': '🔁', 'Sua evolução': '📈', 'Horas por semana': '⏱️', 'Questões': '✍️', 'Data da prova': '📆', 'Como estudar sem desistir': '💡', 'Nova disciplina': '➕', 'Monte seu edital': '🧩',
   'Lidos': '🏆', 'Suas leituras': '📚', 'Páginas por semana': '📖', 'Páginas acumuladas no ano': '📈', 'Quero ler': '🔖', 'Adicionar livro': '➕',
   'Minha palavra para o ano': '✨', 'Em dezembro, quero estar…': '🎄', 'Áreas da vida': '🧭', 'Quero parar com algo': '🛑',
-  'Caixinhas': '🐷', 'Orçamento do mês': '🧮', 'Para onde foi o dinheiro': '🍩', 'Assinatura': '💳', 'Google Agenda': '📆', 'Senha': '🔒', 'Você': '🙂', 'Excluir minha conta': '🗑️',
+  'Metas da semana': '🎯', 'Caixinhas': '🐷', 'Orçamento do mês': '🧮', 'Para onde foi o dinheiro': '🍩', 'Assinatura': '💳', 'Google Agenda': '📆', 'Senha': '🔒', 'Você': '🙂', 'Excluir minha conta': '🗑️',
   'Hobbies que quero experimentar': '🎨', 'Meus hobbies': '🧶', 'Nova nota': '📝',
   'Ferramentas': '🧰', 'Cópia de segurança': '💾', 'Aparência': '🎨', 'Cor do planner': '🎨', 'Abas': '📑', 'Tela de Início': '🏠', 'Atalhos do Início': '⚡', 'Abrir o app em': '🚪', 'Avisos': '🔔',
 };
@@ -159,14 +161,44 @@ function VoltarMais() {
   );
 }
 
-export function H1({ children, sub, color }: { children: React.ReactNode; sub?: string; color?: string }) {
+/** Frase de cada página, embaixo do título (como nas telas de referência). */
+export const FRASE_PAG: Record<string, string> = {
+  Estudos: 'Aprender hoje, construir um futuro incrível.', Leitura: 'Leia mais. Sonhe mais.', Semana: 'Organize sua semana e faça acontecer.',
+  Finanças: 'Cuide do seu dinheiro com carinho.', Hábitos: 'Pequenos passos, todos os dias.', Mês: 'Um mês de cada vez, com leveza.',
+  Sono: 'Descansar também é produtivo.', 'Balanço emocional': 'Acolha o que você sente.', Gráficos: 'Veja o quanto você já caminhou.',
+  'Quero parar': 'Um dia de cada vez.', 'Lista de compras': 'Só o que faz sentido para a casa.', 'Tarefas fixas': 'O que se repete, sem precisar lembrar.',
+  Timer: 'Ver o tempo passando.', Personalizar: 'Do seu jeito.', Mais: 'Tudo o que o Dear Days tem.', Ano: 'Um ano inteiro em um olhar.',
+};
+
+/**
+ * Cabeçalho das páginas: título grande, frase, uma linha com data (opcional)
+ * e um ramo de folhas no computador. "direita" recebe setas ou botões.
+ */
+export function Cabecalho({ titulo, frase, linha, direita }: { titulo: string; frase?: string; linha?: string; direita?: React.ReactNode }) {
+  const wide = useWide();
+  const f = frase ?? FRASE_PAG[titulo];
   return (
-    <View style={{ marginBottom: 18 }}>
-      <VoltarMais />
-      {sub ? <Text style={[s.eyebrow, color ? { color } : null]}>{sub}</Text> : null}
-      <Text style={s.h1}>{children}</Text>
+    <View style={s.cab}>
+      <View style={{ flex: 1, minWidth: 0, zIndex: 1 }}>
+        <VoltarMais />
+        <Text style={[s.cabT, !wide && { fontSize: 36, lineHeight: 42 }]}>{titulo}</Text>
+        {linha ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+            <Ionicons name="calendar-outline" size={17} color={C.ink} />
+            <Text style={s.cabL}>{linha}</Text>
+          </View>
+        ) : null}
+        {f ? <Text style={[s.cabF, linha && { marginTop: 4, color: C.muted, fontSize: 14 }]}>{f}</Text> : null}
+      </View>
+      {wide ? <Image source={FOLHAS} style={s.cabImg} resizeMode="contain" accessibilityIgnoresInvertColors /> : null}
+      {direita}
     </View>
   );
+}
+
+export function H1({ children, sub }: { children: React.ReactNode; sub?: string; color?: string }) {
+  const t = String(children);
+  return <Cabecalho titulo={t} frase={FRASE_PAG[t] ?? sub} />;
 }
 
 /**
@@ -353,6 +385,11 @@ export const s = StyleSheet.create({
   wrap: { width: '100%', maxWidth: 780, alignSelf: 'center' },
   eyebrow: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted, marginBottom: 6 },
   h1: { fontFamily: F.title, fontSize: 36, color: C.ink, lineHeight: 42, letterSpacing: -0.4 },
+  cab: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 20, minHeight: 80 },
+  cabT: { fontFamily: F.title, fontSize: 46, color: C.ink, lineHeight: 52, letterSpacing: -0.5 },
+  cabL: { fontFamily: F.body, fontSize: 16, color: C.ink },
+  cabF: { fontFamily: F.body, fontSize: 16, color: C.ink, marginTop: 4 },
+  cabImg: { width: 120, height: 96, marginRight: 20, opacity: 0.9, transform: [{ rotate: '-18deg' }] },
   h2: { fontFamily: F.title, fontSize: 20, color: C.ink, letterSpacing: -0.1 },
   t: { fontFamily: F.body, fontSize: 15, color: C.ink, lineHeight: 21 },
   num: { fontVariant: ['tabular-nums'] },

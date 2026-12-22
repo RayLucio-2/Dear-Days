@@ -400,3 +400,7 @@ No plano grátis o Gemini tem limite de pedidos por minuto; se aparecer "pediu u
 - Prioridade nas tarefas (Alta, Média, Baixa): abra a tarefa e escolha em "Prioridade".
 - Clima: escreva sua cidade em Personalização > Você. Usa o Open-Meteo, sem chave.
 - Seu nome no "Olá, …!": Personalização > Você.
+- Cabeçalho igual em todas as páginas (título, frase, data e folhas): `Cabecalho` em `src/components/ui.tsx`; as frases ficam em `FRASE_PAG`.
+- Semana: grade com as tarefas de cada dia, prioridades, metas (estudo e hábitos), resumo e frase. Os compromissos de texto de cada dia continuam em "Compromissos e lembretes".
+- Estudos: meta da semana, cursos, matérias em foco, cronograma semanal (o que estudar em cada dia, salvo em `t-est.crono`) e últimas sessões: `src/components/PainelEstudos.tsx`.
+- Leitura: livro atual com capa desenhada, biblioteca com abas, metas do ano e suas anotações dos livros: `src/components/PainelLeitura.tsx`.

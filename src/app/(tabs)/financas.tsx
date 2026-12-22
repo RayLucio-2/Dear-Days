@@ -13,7 +13,7 @@ import { endLabel, finSums, FIXAS, monthColor, oxList, parcList, parcOf, uid, VA
 import { Btn, Card, DocCheck, Field, Fold, IconBtn, Row, Screen, Section, T, Total, s as ui } from '@/components/ui';
 import { useWide } from '@/lib/layout';
 import { MonthNav } from '@/components/MonthNav';
-import { C, DARK, F, R } from '@/lib/theme';
+import { C, DARK, F, R, SOMBRA } from '@/lib/theme';
 
 export default function Financas() {
   const cur = useStore((s) => s.cur);
@@ -56,16 +56,16 @@ export default function Financas() {
 
       <View style={st.hero}>
         <Text style={st.heroL}>{S.bal >= 0 ? 'Sobra prevista no mês' : 'Falta no mês'}</Text>
-        <Text style={[st.heroV, S.bal < 0 && { color: '#E7A9A9' }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
+        <Text style={[st.heroV, S.bal < 0 && { color: C.danger }]} numberOfLines={1} adjustsFontSizeToFit>{brl(Math.abs(S.bal))}</Text>
         <Text style={st.heroS}>{falta ? `Já conta ${brl(falta)} em contas que ainda vão ser pagas.` : S.out ? 'Todas as contas lançadas estão pagas.' : 'Comece anotando o que entra e o que sai.'}</Text>
         {guardado > 0 ? <Text style={st.heroS}>Você já guardou {brl(guardado)} nas caixinhas este mês{S.bal - guardado >= 0 ? `; sobram ${brl(S.bal - guardado)} livres.` : '.'}</Text> : null}
         <View style={st.heroTiles}>
           <View style={st.heroTile}>
-            <Row style={{ gap: 6 }}><Ionicons name="arrow-down-circle-outline" size={16} color="#A9C9AE" /><Text style={st.heroTileL}>Entrou</Text></Row>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-down" size={16} color="#61784F" /><Text style={st.heroTileL}>Entrou</Text></Row>
             <Text style={st.heroTileV} numberOfLines={1} adjustsFontSizeToFit>{brl(S.inc)}</Text>
           </View>
           <View style={st.heroTile}>
-            <Row style={{ gap: 6 }}><Ionicons name="arrow-up-circle-outline" size={16} color="#D9C3A5" /><Text style={st.heroTileL}>Saiu</Text></Row>
+            <Row style={{ gap: 6 }}><Ionicons name="arrow-up" size={16} color={C.danger} /><Text style={st.heroTileL}>Saiu</Text></Row>
             <Text style={st.heroTileV} numberOfLines={1} adjustsFontSizeToFit>{brl(saiu)}</Text>
           </View>
         </View>
@@ -419,15 +419,15 @@ function Espera({ strong }: { strong: string }) {
 }
 
 const st = StyleSheet.create({
-  // saldo em destaque: cartão grafite
-  hero: { backgroundColor: DARK ? '#2A2825' : '#373630', borderRadius: 24, padding: 22, marginBottom: 14, gap: 2 },
-  heroL: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#BDB6AA' },
-  heroV: { fontFamily: F.title, fontSize: 46, color: '#F8F6F1', fontVariant: ['tabular-nums'], marginTop: 4 },
-  heroS: { fontFamily: F.body, fontSize: 13, color: '#BDB6AA', lineHeight: 19 },
-  heroTiles: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  heroTile: { flex: 1, minWidth: 0, backgroundColor: DARK ? '#32302C' : '#42413A', borderRadius: 14, padding: 12, gap: 4 },
-  heroTileL: { fontFamily: F.body, fontSize: 12, color: '#BDB6AA' },
-  heroTileV: { fontFamily: F.bodySemi, fontSize: 18, color: '#F8F6F1', fontVariant: ['tabular-nums'] },
+  // saldo em destaque: cartão rosé claro, como o progresso do Início
+  hero: { ...SOMBRA, backgroundColor: DARK ? '#2C2421' : '#FDF5F1', borderRadius: 24, padding: 22, marginBottom: 14, gap: 2 },
+  heroL: { fontFamily: F.bodyMed, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: C.muted },
+  heroV: { fontFamily: F.bodySemi, fontSize: 44, color: C.ink, fontVariant: ['tabular-nums'], marginTop: 4 },
+  heroS: { fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 19 },
+  heroTiles: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  heroTile: { flex: 1, minWidth: 0, backgroundColor: C.surface, borderRadius: 16, padding: 14, gap: 4, borderWidth: 1, borderColor: C.line },
+  heroTileL: { fontFamily: F.body, fontSize: 12, color: C.muted },
+  heroTileV: { fontFamily: F.bodySemi, fontSize: 18, color: C.ink, fontVariant: ['tabular-nums'] },
   cols: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
   col: { flex: 1, minWidth: 0 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(47,43,39,0.35)' },

@@ -3,17 +3,19 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore } from '@/lib/store';
 import { addDays, DIAS, key, today } from '@/lib/dates';
-import { HAB_CORES, monthColor, uid } from '@/lib/planner';
+import { monthColor, uid } from '@/lib/planner';
 import {
   AtivoLeitura, diasSeguidos, garantirIds, hojeISO, Livro, livros, livrosPorMes, melhorSequencia, ontemSemLeitura, paginasAcumuladas, paginasEm, paginasPeriodo, paginasPorSemana, planoLeitura, previsao, paginasDoLivroHoje, registrarPaginas, statusDe,
 } from '@/lib/leitura';
 import { Mostrador } from '@/components/Mostrador';
+import { PainelLeitura } from '@/components/PainelLeitura';
 import { Anel, Colunas, Evolucao } from '@/components/progresso';
 import { success } from '@/lib/actions';
-import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
-import { C, F, R } from '@/lib/theme';
+import { Btn, Card, Field, H1, IconBtn, Row, Screen, Section, T } from '@/components/ui';
+import { C, DARK, F, R } from '@/lib/theme';
 
-const COR = HAB_CORES[2].c; // amarelo de livro
+// rosé e caramelo, como o resto do app (fundo, trilho vazio, cor forte)
+const COR = DARK ? ['#2C2421', '#3A2F2B', '#D9A27F'] : ['#FBEDE6', '#F1DCCF', '#97603F'];
 const mmss = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const agoraISO = () => new Date().toISOString();
 const br = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -54,10 +56,12 @@ export default function Leitura() {
   const comecar = (alvo: number) => { set('t-leit', 'ativo', { b: atual?.id, ini: agoraISO(), alvo, pa0: Number(atual?.pa) || 0 }); success(); };
 
   return (
-    <Screen>
+    <Screen largo>
       <H1 sub="Um capítulo de cada vez" color={strong}>Leitura</H1>
 
       {ativo ? <SessaoLeitura ativo={ativo} livro={l.find((b) => b.id === ativo.b)} idx={idxDe(ativo.b)} premio={plano.premio} /> : null}
+      <PainelLeitura forte={forte} />
+      {l.length ? <Section title="Hoje e seus livros" /> : null}
 
       {/* Hoje e a semana */}
       <View style={[st.card, { backgroundColor: fundo }]}>

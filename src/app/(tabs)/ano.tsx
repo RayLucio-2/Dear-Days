@@ -2,10 +2,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '@/lib/store';
 import { fromKey, key, MESES, mkey } from '@/lib/dates';
-import { COR, monthColor } from '@/lib/planner';
+import { COR } from '@/lib/planner';
 import { AREAS } from '@/lib/tools';
 import { useWide } from '@/lib/layout';
-import { Btn, Card, Field, IconBtn, Row, Screen, T, s as ui } from '@/components/ui';
+import { Btn, Cabecalho, Card, Field, FRASE_PAG, IconBtn, Row, Screen, T } from '@/components/ui';
 import { C, F, R, soft } from '@/lib/theme';
 
 /** Plano do ano (y-AAAA): palavra, como quer se sentir, as 10 áreas e as metas de cada mês. */
@@ -17,18 +17,14 @@ export default function Ano() {
   const d = fromKey(cur);
   const y = d.getFullYear();
   const id = 'y-' + y;
-  const [, strong] = monthColor(d);
 
   return (
     <Screen>
-      <Row style={{ alignItems: 'flex-end', marginBottom: 4 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={[ui.eyebrow, { color: strong }]}>Visão do ano</Text>
-          <Text style={ui.h1}>{y}</Text>
-        </View>
-        <IconBtn icon="chevron-back" label="Ano anterior" onPress={() => setCur(`${y - 1}-01-01`)} />
-        <IconBtn icon="chevron-forward" label="Próximo ano" onPress={() => setCur(`${y + 1}-01-01`)} />
-      </Row>
+      <Cabecalho titulo={`Ano ${y}`} frase={FRASE_PAG.Ano}
+        direita={<Row style={{ gap: 4 }}>
+          <IconBtn icon="chevron-back" label="Ano anterior" onPress={() => setCur(`${y - 1}-01-01`)} />
+          <IconBtn icon="chevron-forward" label="Próximo ano" onPress={() => setCur(`${y + 1}-01-01`)} />
+        </Row>} />
       <T muted small style={{ marginBottom: 12 }}>Dê uma nota de 0 a 10 para cada área e escolha uma meta. Não precisa preencher todas.</T>
 
       <View style={wide ? st.cols : null}>

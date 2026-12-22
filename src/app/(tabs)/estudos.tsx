@@ -8,10 +8,11 @@ import {
   Ativo, Escolha, estudouEm, Materia, MateriaPlus, materias, progresso, minutosSemana, ontemSemEstudo, quandoBR, revisoes, revisoesHoje, salvarSessao, sessoesDia, SUGESTOES_MAT,
 } from '@/lib/estudos';
 import { EscolherAssunto } from '@/components/EscolherAssunto';
+import { PainelEstudos } from '@/components/PainelEstudos';
 import { Mostrador } from '@/components/Mostrador';
 import { success } from '@/lib/actions';
 import { router } from 'expo-router';
-import { Btn, Card, Field, H1, IconBtn, Row, Screen, T } from '@/components/ui';
+import { Btn, Card, Field, H1, IconBtn, Row, Screen, Section, T } from '@/components/ui';
 import { C, F, R } from '@/lib/theme';
 
 const cores = (m: Materia) => HAB_CORES[(m.cor || 0) % HAB_CORES.length].c;
@@ -44,10 +45,12 @@ export default function Estudos() {
   const comecar = (m: string, alvo: number) => { set('t-est', 'ativo', { m, ini: agoraISO(), alvo }); success(); };
 
   return (
-    <Screen>
+    <Screen largo>
       <H1 sub="Um pouco todo dia" color={strong}>Estudos</H1>
 
       {ativo ? <SessaoAtiva ativo={ativo} mat={mats.find((x) => x.id === ativo.m)} /> : null}
+      <PainelEstudos onAbrir={(i) => setAberto(i)} onComecar={(i) => (ativo ? null : comecar(i, 25))} />
+      {mats.length ? <Section title="Seus estudos" /> : null}
 
       {/* com o placar colorido ligado, esses números já aparecem lá em cima */}
       {docs['t-cfg']?.app?.jogo === false ? <Row style={{ gap: 8, marginBottom: 12 }}>
